@@ -18,13 +18,21 @@ import {
   createEmptyStore,
 } from '../domain/validation';
 import { generateId, getTodayISO } from '../lib/date';
-import { loadObservatorioStore, saveObservatorioStore } from '../storage/database';
+import {
+  initializeObservatorioFromLegacy,
+  loadObservatorioStore,
+  saveObservatorioStore,
+  type LegacyMigrationPrompt,
+} from '../storage/database';
 
 export function useLocalStore() {
   const [store, setStore] = useState<ObservatorioStore>(createEmptyStore);
   const [isLoaded, setIsLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [storageError, setStorageError] = useState<string | null>(null);
+  const [legacyMigration, setLegacyMigration] = useState<LegacyMigrationPrompt | null>(null);
+  const [migrationError, setMigrationError] = useState<string | null>(null);
+  const [migrationBusy, setMigrationBusy] = useState(false);
   const storeRef = useRef<ObservatorioStore>(store);
   const readyRef = useRef(false);
   const loadRequestRef = useRef(0);
@@ -36,13 +44,22 @@ export function useLocalStore() {
     setIsLoaded(false);
     setLoadError(null);
     setStorageError(null);
+    setLegacyMigration(null);
+    setMigrationError(null);
 
     try {
       const result = await loadObservatorioStore();
       if (requestId !== loadRequestRef.current) return;
+
       storeRef.current = result.store;
       setStore(result.store);
       setStorageError(result.warning ?? null);
+
+      if (result.migration) {
+        setLegacyMigration(result.migration);
+        return;
+      }
+
       readyRef.current = true;
       setIsLoaded(true);
     } catch (error) {
@@ -63,6 +80,38 @@ export function useLocalStore() {
       readyRef.current = false;
     };
   }, [loadStore]);
+
+  const resolveLegacyMigration = useCallback(
+    async (selectedStore: ObservatorioStore | null): Promise<boolean> => {
+      if (!legacyMigration || migrationBusy) return false;
+
+      setMigrationBusy(true);
+      setMigrationError(null);
+      readyRef.current = false;
+
+      try {
+        const nextStore = selectedStore ?? createEmptyStore();
+        const result = await initializeObservatorioFromLegacy(nextStore);
+        storeRef.current = nextStore;
+        setStore(nextStore);
+        setStorageError(result.warning ?? null);
+        setLegacyMigration(null);
+        readyRef.current = true;
+        setIsLoaded(true);
+        return true;
+      } catch (error) {
+        setMigrationError(
+          error instanceof Error
+            ? error.message
+            : 'Não foi possível inicializar o armazenamento do Observatório.'
+        );
+        return false;
+      } finally {
+        setMigrationBusy(false);
+      }
+    },
+    [legacyMigration, migrationBusy]
+  );
 
   const commitUpdate = useCallback(
     (updater: (prev: ObservatorioStore) => ObservatorioStore): Promise<boolean> => {
@@ -421,6 +470,10 @@ export function useLocalStore() {
     loadError,
     retryLoad: loadStore,
     storageError,
+    legacyMigration,
+    migrationError,
+    migrationBusy,
+    resolveLegacyMigration,
     saveDailyEntry,
     saveCycleEntry,
     saveNote,
