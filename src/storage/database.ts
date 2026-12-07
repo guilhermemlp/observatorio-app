@@ -9,9 +9,9 @@ const RECORD_KEY = 'primary';
 
 const LEGACY_DB_NAME = 'observatorio-local';
 const LEGACY_LOCALSTORAGE_KEYS = [
-  'observatorio:store:v1',
-  'observatorio-local-mirror',
-  'observatorio-store',
+  { key: 'observatorio:store:v1', label: 'Cópia local anterior principal' },
+  { key: 'observatorio-local-mirror', label: 'Cópia local anterior alternativa' },
+  { key: 'observatorio-store', label: 'Chave local de uma versão antiga' },
 ];
 const MIRROR_STORAGE_KEY = 'observatorio-humor:store:v2';
 const RECOVERY_STORAGE_PREFIX = 'observatorio-humor:recovery:v2:';
@@ -158,7 +158,7 @@ function parseLegacyStore(raw: string): ObservatorioStore {
   return sanitizeStoreForLoad(candidate);
 }
 
-function summarizeStore(store: ObservatorioStore): LegacyStoreSummary {
+export function summarizeLegacyStore(store: ObservatorioStore): LegacyStoreSummary {
   const dates = [
     ...Object.keys(store.dailyEntries),
     ...Object.keys(store.cycleEntries),
@@ -207,11 +207,11 @@ async function discoverLegacyData(): Promise<LegacyMigrationPrompt> {
   const unreadableSources: string[] = [];
 
   if (typeof localStorage !== 'undefined') {
-    for (const key of LEGACY_LOCALSTORAGE_KEYS) {
+    for (const legacyKey of LEGACY_LOCALSTORAGE_KEYS) {
       let raw: string | null;
 
       try {
-        raw = localStorage.getItem(key);
+        raw = localStorage.getItem(legacyKey.key);
       } catch {
         unreadableSources.push('Armazenamento local antigo');
         break;
@@ -221,11 +221,11 @@ async function discoverLegacyData(): Promise<LegacyMigrationPrompt> {
 
       try {
         drafts.push({
-          sourceLabel: `Cópia local anterior (${key})`,
+          sourceLabel: legacyKey.label,
           store: parseLegacyStore(raw),
         });
       } catch {
-        unreadableSources.push(`Cópia local anterior (${key})`);
+        unreadableSources.push(legacyKey.label);
       }
     }
   }
@@ -270,7 +270,7 @@ async function discoverLegacyData(): Promise<LegacyMigrationPrompt> {
       id,
       sourceLabels: [draft.sourceLabel],
       store: draft.store,
-      summary: summarizeStore(draft.store),
+      summary: summarizeLegacyStore(draft.store),
     });
   }
 
