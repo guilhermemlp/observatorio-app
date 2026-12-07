@@ -38,6 +38,8 @@ export default function App() {
   const {
     store,
     isLoaded,
+    loadError,
+    retryLoad,
     storageError,
     saveDailyEntry,
     saveCycleEntry,
@@ -171,7 +173,35 @@ export default function App() {
           </div>
         )}
 
-        {!isLoaded ? (
+        {loadError ? (
+          <section
+            role="alert"
+            className="max-w-2xl mx-auto my-10 rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-white dark:bg-[#1A1B18] p-6 sm:p-8 space-y-4"
+          >
+            <div className="w-11 h-11 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 flex items-center justify-center">
+              <span aria-hidden="true" className="text-xl font-semibold">!</span>
+            </div>
+            <div>
+              <h1 className="text-lg font-semibold text-stone-900 dark:text-stone-50">
+                Não foi possível carregar seus registros
+              </h1>
+              <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+                Para evitar que seu histórico seja substituído por uma base vazia, a edição
+                foi bloqueada. Seus dados originais não foram apagados.
+              </p>
+            </div>
+            <p className="rounded-xl bg-stone-50 dark:bg-stone-900 p-3 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
+              {loadError}
+            </p>
+            <button
+              type="button"
+              onClick={() => void retryLoad()}
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-medium dark:bg-emerald-500 dark:text-stone-950 dark:hover:bg-emerald-400"
+            >
+              Tentar carregar novamente
+            </button>
+          </section>
+        ) : !isLoaded ? (
           <div
             className="space-y-4 py-4"
             aria-busy="true"

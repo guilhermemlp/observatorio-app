@@ -17,8 +17,8 @@ interface CadernoViewProps {
   activeTab: 'anotacoes' | 'acontecimentos';
   discreetMode?: boolean;
   onTabChange: (tab: 'anotacoes' | 'acontecimentos') => void;
-  onSaveNote: (input: { id?: string; date: ISODate; content: string }) => Promise<void>;
-  onDeleteNote: (id: string) => Promise<void>;
+  onSaveNote: (input: { id?: string; date: ISODate; content: string }) => Promise<boolean>;
+  onDeleteNote: (id: string) => Promise<boolean>;
   onSaveEvent: (input: {
     id?: string;
     date: ISODate;
@@ -26,8 +26,8 @@ interface CadernoViewProps {
     category: EventCategory;
     intensity: ScaleValue | null;
     description?: string;
-  }) => Promise<void>;
-  onDeleteEvent: (id: string) => Promise<void>;
+  }) => Promise<boolean>;
+  onDeleteEvent: (id: string) => Promise<boolean>;
   onOpenDateInRegistrar: (date: ISODate) => void;
 }
 
@@ -139,11 +139,16 @@ export const CadernoView: React.FC<CadernoViewProps> = ({
       setNoteError('Escreva algum texto antes de salvar a anotação.');
       return;
     }
-    await onSaveNote({
+    const saved = await onSaveNote({
       id: editingNoteId,
       date: noteDate,
       content: noteContent.trim(),
     });
+    if (!saved) {
+      setNoteError('Não foi possível confirmar a gravação. O conteúdo foi mantido no formulário.');
+      return;
+    }
+    setNoteError(null);
     setNoteFeedback(editingNoteId ? 'Anotação atualizada.' : 'Anotação salva.');
     resetNoteForm();
   };
@@ -158,7 +163,7 @@ export const CadernoView: React.FC<CadernoViewProps> = ({
       setEventError('O título do acontecimento é obrigatório.');
       return;
     }
-    await onSaveEvent({
+    const saved = await onSaveEvent({
       id: editingEventId,
       date: eventDate,
       title: eventTitle.trim(),
@@ -166,6 +171,11 @@ export const CadernoView: React.FC<CadernoViewProps> = ({
       intensity: eventIntensity,
       description: eventDescription.trim(),
     });
+    if (!saved) {
+      setEventError('Não foi possível confirmar a gravação. Os campos foram mantidos no formulário.');
+      return;
+    }
+    setEventError(null);
     setEventFeedback(
       editingEventId ? 'Acontecimento atualizado.' : 'Acontecimento registrado.'
     );

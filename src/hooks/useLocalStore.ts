@@ -23,49 +23,73 @@ import { loadObservatorioStore, saveObservatorioStore } from '../storage/databas
 export function useLocalStore() {
   const [store, setStore] = useState<ObservatorioStore>(createEmptyStore);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [storageError, setStorageError] = useState<string | null>(null);
   const storeRef = useRef<ObservatorioStore>(store);
+  const readyRef = useRef(false);
+  const loadRequestRef = useRef(0);
   const writeQueueRef = useRef<Promise<void>>(Promise.resolve());
 
-  useEffect(() => {
-    let active = true;
-    loadObservatorioStore()
-      .then((loaded) => {
-        if (!active) return;
-        storeRef.current = loaded;
-        setStore(loaded);
-        setIsLoaded(true);
-      })
-      .catch(() => {
-        if (!active) return;
-        setStorageError('Não foi possível ler o armazenamento local do navegador.');
-        setIsLoaded(true);
-      });
-    return () => {
-      active = false;
-    };
+  const loadStore = useCallback(async () => {
+    const requestId = ++loadRequestRef.current;
+    readyRef.current = false;
+    setIsLoaded(false);
+    setLoadError(null);
+    setStorageError(null);
+
+    try {
+      const result = await loadObservatorioStore();
+      if (requestId !== loadRequestRef.current) return;
+      storeRef.current = result.store;
+      setStore(result.store);
+      setStorageError(result.warning ?? null);
+      readyRef.current = true;
+      setIsLoaded(true);
+    } catch (error) {
+      if (requestId !== loadRequestRef.current) return;
+      setLoadError(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível validar os registros locais.'
+      );
+      setIsLoaded(false);
+    }
   }, []);
 
+  useEffect(() => {
+    void loadStore();
+    return () => {
+      loadRequestRef.current += 1;
+      readyRef.current = false;
+    };
+  }, [loadStore]);
+
   const commitUpdate = useCallback(
-    (updater: (prev: ObservatorioStore) => ObservatorioStore): Promise<void> => {
-      const nextStore = updater(storeRef.current);
-      storeRef.current = nextStore;
-      setStore(nextStore);
-      setStorageError(null);
+    (updater: (prev: ObservatorioStore) => ObservatorioStore): Promise<boolean> => {
+      const nextTask = writeQueueRef.current.then(async () => {
+        if (!readyRef.current) {
+          setStorageError('Os registros ainda não foram carregados. A alteração não foi aplicada.');
+          return false;
+        }
 
-      const nextTask = writeQueueRef.current
-        .catch(() => undefined)
-        .then(async () => {
-          try {
-            await saveObservatorioStore(nextStore);
-          } catch {
-            setStorageError(
-              'Alteração mantida na sessão, mas houve falha ao gravar no armazenamento local.'
-            );
-          }
-        });
+        try {
+          const nextStore = updater(storeRef.current);
+          const result = await saveObservatorioStore(nextStore);
+          storeRef.current = nextStore;
+          setStore(nextStore);
+          setStorageError(result.warning ?? null);
+          return true;
+        } catch (error) {
+          setStorageError(
+            error instanceof Error
+              ? error.message
+              : 'Não foi possível confirmar a gravação dos registros.'
+          );
+          return false;
+        }
+      });
 
-      writeQueueRef.current = nextTask;
+      writeQueueRef.current = nextTask.then(() => undefined);
       return nextTask;
     },
     []
@@ -394,6 +418,8 @@ export function useLocalStore() {
   return {
     store,
     isLoaded,
+    loadError,
+    retryLoad: loadStore,
     storageError,
     saveDailyEntry,
     saveCycleEntry,

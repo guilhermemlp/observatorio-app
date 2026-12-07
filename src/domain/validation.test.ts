@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { buildSampleObservatorioStore } from './demoData';
-import { createEmptyStore, hasAnyUserData, validateBackupPayload } from './validation';
+import {
+  createEmptyStore,
+  hasAnyUserData,
+  sanitizeStoreForLoad,
+  validateBackupPayload,
+} from './validation';
 
 describe('backup validation', () => {
   it('detects medication-only and cycle-only data before demo replacement', () => {
@@ -27,6 +32,40 @@ describe('backup validation', () => {
       updatedAt: '2026-12-01T10:00:00.000Z',
     };
     expect(hasAnyUserData(cycleOnly)).toBe(true);
+  });
+
+  it('loads valid local data without changing its records', () => {
+    const store = createEmptyStore();
+    store.dailyEntries['2026-12-01'] = {
+      date: '2026-12-01',
+      responses: { humor: { value: 4 } },
+      updatedAt: '2026-12-01T10:00:00.000Z',
+    };
+
+    expect(sanitizeStoreForLoad(store)).toEqual(store);
+  });
+
+  it('rejects invalid local data instead of silently returning an empty store', () => {
+    const invalidStore = {
+      ...createEmptyStore(),
+      dailyEntries: {
+        'not-a-date': {
+          date: 'not-a-date',
+          responses: { humor: { value: 3 } },
+          updatedAt: '2026-12-01T10:00:00.000Z',
+        },
+      },
+    };
+
+    expect(() => sanitizeStoreForLoad(invalidStore)).toThrow(
+      'Os dados locais foram encontrados, mas não passaram pela validação'
+    );
+  });
+
+  it('rejects a malformed local store root without erasing it', () => {
+    expect(() => sanitizeStoreForLoad(null)).toThrow(
+      'Os dados locais não contêm um objeto de registros válido'
+    );
   });
 
   it('accepts a valid observatorio-backup v1 payload', () => {
