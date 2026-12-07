@@ -776,7 +776,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
                 {inactiveMedications.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setShowArchivedMeds((v) => !v)}
+                    onClick={() => setShowInactiveMeds((v) => !v)}
                     className="min-h-[40px] px-2 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
                   >
                     {showInactiveMeds
