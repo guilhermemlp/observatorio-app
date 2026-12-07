@@ -11,6 +11,7 @@ import { ConfirmDialog } from './components/ConfirmDialog';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallBanner } from './components/PWAInstallButton';
 import { buildSampleObservatorioStore } from './domain/demoData';
+import { hasAnyUserData } from './domain/validation';
 import type { ISODate, NavSection } from './domain/types';
 import { useLocalStore } from './hooks/useLocalStore';
 import { usePreferences } from './hooks/usePreferences';
@@ -187,6 +188,7 @@ export default function App() {
                 discreetMode={preferences.discreetMode}
                 onNavigate={handleNavigate}
                 onLoadDemo={async () => {
+                  if (hasAnyUserData(store)) return;
                   await replaceStoreFromBackup(buildSampleObservatorioStore(today));
                 }}
               />
