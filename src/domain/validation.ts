@@ -336,28 +336,25 @@ export function validateBackupPayload(raw: unknown): BackupValidationResult {
 }
 
 export function sanitizeStoreForLoad(raw: unknown): ObservatorioStore {
-  if (!isPlainObject(raw)) return createEmptyStore();
-  const candidate: ObservatorioBackup = {
+  if (!isPlainObject(raw)) {
+    throw new Error('Os dados locais não contêm um objeto de registros válido.');
+  }
+
+  const candidate = {
     format: 'observatorio-backup',
     version: 1,
     exportedAt: new Date().toISOString(),
-    data: {
-      dailyEntries: isPlainObject(raw.dailyEntries) ? (raw.dailyEntries as Record<ISODate, DailyEntry>) : {},
-      notes: Array.isArray(raw.notes) ? (raw.notes as NoteEntry[]) : [],
-      events: Array.isArray(raw.events) ? (raw.events as EventEntry[]) : [],
-      medications: Array.isArray(raw.medications) ? (raw.medications as Medication[]) : [],
-      medicationLogs: Array.isArray(raw.medicationLogs) ? (raw.medicationLogs as MedicationLog[]) : [],
-      medicationChanges: Array.isArray(raw.medicationChanges)
-        ? (raw.medicationChanges as MedicationChange[])
-        : [],
-      pinnedReferences: isPlainObject(raw.pinnedReferences)
-        ? (raw.pinnedReferences as Partial<Record<DimensionId, PinnedReferenceVersion[]>>)
-        : {},
-      cycleEntries: isPlainObject(raw.cycleEntries) ? (raw.cycleEntries as Record<ISODate, CycleEntry>) : {},
-    },
+    data: raw,
   };
   const check = validateBackupPayload(candidate);
-  return check.valid && check.backup ? check.backup.data : createEmptyStore();
+
+  if (!check.valid || !check.backup) {
+    throw new Error(
+      `Os dados locais foram encontrados, mas não passaram pela validação. O conteúdo original foi preservado. Detalhes: ${check.errors.join(' ')}`
+    );
+  }
+
+  return check.backup.data;
 }
 
 export function buildPinnedReferenceFromCandidate(
