@@ -115,7 +115,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
   const [medNotes, setMedNotes] = useState('');
   const [medError, setMedError] = useState<string | null>(null);
   const [medFeedback, setMedFeedback] = useState<string | null>(null);
-  const [showInactiveMeds, setShowArchivedMeds] = useState(false);
+  const [showInactiveMeds, setShowInactiveMeds] = useState(false);
 
   // Medication log form state
   const [editingLogId, setEditingLogId] = useState<string | undefined>(undefined);
