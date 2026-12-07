@@ -188,7 +188,9 @@ export function validateBackupPayload(raw: unknown): BackupValidationResult {
         typeof med.name !== 'string' ||
         !med.name.trim() ||
         !isValidISODate(med.startDate) ||
-        (med.endDate !== undefined && med.endDate !== '' && !isValidISODate(med.endDate)) ||
+        (med.endDate !== undefined &&
+          med.endDate !== '' &&
+          (!isValidISODate(med.endDate) || med.endDate < med.startDate)) ||
         typeof med.archived !== 'boolean'
       ) {
         errors.push('Há cadastro de medicação com estrutura ou datas inválidas.');
