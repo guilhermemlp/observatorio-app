@@ -38,7 +38,7 @@ interface EvolucaoViewProps {
   store: ObservatorioStore;
   modules: OptionalModulesConfig;
   discreetMode?: boolean;
-  onPinReference: (dimensionId: DimensionId) => Promise<void>;
+  onPinReference: (dimensionId: DimensionId) => Promise<boolean>;
   onOpenDateInRegistrar: (date: ISODate) => void;
 }
 
