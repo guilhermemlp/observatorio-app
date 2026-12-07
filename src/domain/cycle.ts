@@ -315,8 +315,17 @@ export interface CycleSummary {
   totalEntries: number;
 }
 
-export function computeCycleSummary(entries: Record<ISODate, CycleEntry>): CycleSummary {
+export function computeCycleSummary(
+  entries: Record<ISODate, CycleEntry>,
+  periodStart?: ISODate,
+  periodEnd?: ISODate
+): CycleSummary {
   const allEntries = Object.values(entries).filter((e) => hasCycleData(e));
+  const reportEntries = allEntries.filter(
+    (entry) =>
+      (!periodStart || entry.date >= periodStart) &&
+      (!periodEnd || entry.date <= periodEnd)
+  );
   const startSet = new Set<ISODate>();
 
   for (const entry of allEntries) {
@@ -328,18 +337,26 @@ export function computeCycleSummary(entries: Record<ISODate, CycleEntry>): Cycle
     }
   }
 
-  const startDates = Array.from(startSet).sort();
+  const allStartDates = Array.from(startSet).sort();
+  const startDates = allStartDates.filter(
+    (date) =>
+      (!periodStart || date >= periodStart) &&
+      (!periodEnd || date <= periodEnd)
+  );
   const intervalsDays: Array<{ from: ISODate; to: ISODate; days: number }> = [];
-  for (let i = 1; i < startDates.length; i += 1) {
-    const days = diffDaysISO(startDates[i - 1], startDates[i]);
+  for (let i = 1; i < allStartDates.length; i += 1) {
+    const from = allStartDates[i - 1];
+    const to = allStartDates[i];
+    if ((periodStart && to < periodStart) || (periodEnd && to > periodEnd)) continue;
+    const days = diffDaysISO(from, to);
     if (days > 0) {
-      intervalsDays.push({ from: startDates[i - 1], to: startDates[i], days });
+      intervalsDays.push({ from, to, days });
     }
   }
 
   const bleedingDurations: Array<{ start: ISODate; end: ISODate; days: number }> = [];
   const seenBleedingIntervals = new Set<string>();
-  for (const entry of allEntries) {
+  for (const entry of reportEntries) {
     if (entry.bleedingEndDate && isValidISODate(entry.bleedingEndDate)) {
       const start =
         entry.cycleStartDate && isValidISODate(entry.cycleStartDate)
@@ -366,6 +383,6 @@ export function computeCycleSummary(entries: Record<ISODate, CycleEntry>): Cycle
     startDates,
     intervalsDays,
     bleedingDurations,
-    totalEntries: allEntries.length,
+    totalEntries: reportEntries.length,
   };
 }
