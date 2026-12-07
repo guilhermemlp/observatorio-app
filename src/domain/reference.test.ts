@@ -70,6 +70,36 @@ describe('reference & descriptive engine', () => {
     expect(status.activeReference?.predominantValue).toBe(3);
   });
 
+  it('does not treat observations scattered across many weeks as a complete 28-day reference', () => {
+    const store = createEmptyStore();
+    const pairs: Array<[string, ScaleValue]> = [];
+    for (let i = 0; i < 14; i += 1) {
+      pairs.push([addDaysISO('2026-09-01', i * 5), 3]);
+    }
+    store.dailyEntries = makeDailyEntries(pairs);
+
+    const status = getReferenceStatus(store, 'humor');
+    expect(status.totalValidObservations).toBe(14);
+    expect(status.activeReference).toBeNull();
+    expect(status.neededForReference).toBe(8);
+  });
+
+  it('does not classify repeated varied/unable responses as sustained states', () => {
+    const variedEntries = makeDailyEntries([
+      ['2026-11-01', 'varied'],
+      ['2026-11-02', 'varied'],
+      ['2026-11-04', 'varied'],
+    ]);
+    const unableEntries = makeDailyEntries([
+      ['2026-11-01', 'unable'],
+      ['2026-11-02', 'unable'],
+      ['2026-11-04', 'unable'],
+    ]);
+
+    expect(findSustainedSequences(variedEntries, 'humor')).toHaveLength(0);
+    expect(findSustainedSequences(unableEntries, 'humor')).toHaveLength(0);
+  });
+
   it('requires at least 5 posterior observations for comparison and detects 2-window review suggestion', () => {
     const store = createEmptyStore();
     const pairs: Array<[string, ScaleValue]> = [];
