@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React from 'react';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -21,16 +22,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onConfirm,
   onCancel,
 }) => {
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onCancel();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, onCancel]);
+  const dialogRef = useDialogFocus<HTMLDivElement>(open, onCancel);
 
   if (!open) return null;
 
@@ -38,8 +30,13 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     <div
       role="dialog"
       aria-modal="true"
+      ref={dialogRef}
+      tabIndex={-1}
       aria-labelledby="confirm-dialog-title"
-      onClick={onCancel}
+      aria-describedby="confirm-dialog-description"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onCancel();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 backdrop-blur-xs p-4"
     >
       <div
@@ -52,7 +49,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         >
           {title}
         </h3>
-        <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+        <p id="confirm-dialog-description" className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
           {description}
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5">

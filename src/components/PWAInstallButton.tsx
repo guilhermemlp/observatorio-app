@@ -1,5 +1,6 @@
 import { Download, MoreVertical, Share, Smartphone, X } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 interface InstallGuideModalProps {
@@ -15,16 +16,7 @@ const InstallGuideModal: React.FC<InstallGuideModalProps> = ({
   isInAppBrowser,
   onClose,
 }) => {
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, onClose]);
+  const dialogRef = useDialogFocus<HTMLDivElement>(open, onClose);
 
   if (!open) return null;
 
@@ -34,10 +26,14 @@ const InstallGuideModal: React.FC<InstallGuideModalProps> = ({
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="mobile-install-guide-title"
-      onClick={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 backdrop-blur-xs p-4"
     >
       <div

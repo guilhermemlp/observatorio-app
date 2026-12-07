@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import type { ExtraOptionDef, ScaleOptionDef } from '../domain/dimensions';
 import type { DimensionMainValue, ExtraScaleOption, ScaleValue } from '../domain/types';
 
@@ -17,6 +17,31 @@ export const PointScale: React.FC<PointScaleProps> = ({
   value,
   onChange,
 }) => {
+  const scaleButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const hasScaleSelection = scaleOptions.some((option) => option.value === value);
+
+  const handleScaleKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number
+  ) => {
+    let nextIndex: number | null = null;
+
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      nextIndex = (currentIndex + 1) % scaleOptions.length;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      nextIndex = (currentIndex - 1 + scaleOptions.length) % scaleOptions.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = scaleOptions.length - 1;
+    }
+
+    if (nextIndex === null) return;
+    event.preventDefault();
+    onChange(scaleOptions[nextIndex].value);
+    scaleButtonRefs.current[nextIndex]?.focus();
+  };
+
   const handleSelectScale = (val: ScaleValue) => {
     onChange(value === val ? undefined : val);
   };
@@ -47,12 +72,24 @@ export const PointScale: React.FC<PointScaleProps> = ({
           return (
             <button
               key={option.value}
+              ref={(element) => {
+                scaleButtonRefs.current[scaleOptions.findIndex((item) => item.value === option.value)] =
+                  element;
+              }}
               type="button"
               role="radio"
+              tabIndex={
+                isSelected || (!hasScaleSelection && option.value === scaleOptions[0]?.value)
+                  ? 0
+                  : -1
+              }
               aria-checked={isSelected}
               aria-label={`${option.value}: ${option.label}`}
               onClick={() => handleSelectScale(option.value)}
-              className={`group flex flex-col items-center justify-center min-h-[48px] sm:min-h-[58px] px-1.5 py-2 rounded-xl border text-center transition-all duration-150 cursor-pointer ${
+              onKeyDown={(event) =>
+                handleScaleKeyDown(event, scaleOptions.findIndex((item) => item.value === option.value))
+              }
+              className={`group flex flex-col items-center justify-center min-h-[48px] sm:min-h-[58px] px-1.5 py-2 rounded-xl border text-center transition-all duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:focus-visible:outline-emerald-400 cursor-pointer ${
                 isSelected
                   ? 'bg-emerald-800 border-emerald-800 text-white dark:bg-emerald-500 dark:border-emerald-400 dark:text-stone-950 shadow-sm'
                   : 'bg-stone-50/80 border-stone-200 text-stone-700 hover:border-stone-300 hover:bg-stone-100/80 dark:bg-stone-900/60 dark:border-stone-700/80 dark:text-stone-200 dark:hover:border-stone-600 dark:hover:bg-stone-800/80'
