@@ -157,79 +157,111 @@ export const InicioView: React.FC<InicioViewProps> = ({
       </section>
 
       {/* Panorama do Histórico */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">
-              Seu acompanhamento
-            </p>
-            <h2 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight font-display text-stone-900 dark:text-stone-50">
-              Panorama do histórico
-            </h2>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('evolucao')}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-2 text-sm font-medium text-emerald-800 dark:text-emerald-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+      <section className="rounded-3xl bg-[#F2EFE8] dark:bg-[#1E201C] border border-stone-200/90 dark:border-stone-800 overflow-hidden">
+        {/* Gentle botanical horizon SVG motif */}
+        <div className="relative min-h-[104px] sm:min-h-[116px] w-full overflow-hidden border-b border-stone-200/70 dark:border-stone-800/80 flex items-end">
+          <svg
+            viewBox="0 0 960 140"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full pointer-events-none"
           >
-            <span>Ver evolução</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </button>
-        </div>
+            <rect
+              width="960"
+              height="140"
+              className="fill-[#EAE5DA] dark:fill-[#171915]"
+            />
+            <path
+              d="M0 96 C170 54, 330 112, 510 74 C670 42, 810 82, 960 52 L960 140 L0 140 Z"
+              className="fill-emerald-800/14 dark:fill-emerald-400/12"
+            />
+            <path
+              d="M0 112 C200 84, 370 124, 580 94 C730 72, 850 100, 960 84 L960 140 L0 140 Z"
+              className="fill-emerald-800/20 dark:fill-emerald-400/18"
+            />
+            <circle
+              cx="790"
+              cy="40"
+              r="18"
+              className="fill-amber-500/28 dark:fill-amber-300/20"
+            />
+          </svg>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="rounded-2xl bg-white dark:bg-[#1A1B18] border border-stone-200/90 dark:border-stone-800 p-5 sm:p-6">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-stone-500 dark:text-stone-400">
-              Registros
-            </p>
-            <p className="mt-2.5 text-3xl font-semibold font-display tabular-nums text-stone-900 dark:text-stone-50">
-              {totalDays}
-            </p>
-            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-              {totalDays === 1 ? 'dia com registro' : 'dias com registro'}
-            </p>
-          </div>
+          <div className="relative z-10 w-full px-6 sm:px-7 py-4 sm:py-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-600 dark:text-stone-400">
+                Seu acompanhamento
+              </p>
+              <h2 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight font-display text-stone-900 dark:text-stone-50">
+                Panorama do histórico
+              </h2>
+            </div>
 
-          <div className="rounded-2xl bg-white dark:bg-[#1A1B18] border border-stone-200/90 dark:border-stone-800 p-5 sm:p-6">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-stone-500 dark:text-stone-400">
-              Último registro
-            </p>
-            <p className="mt-2.5 text-2xl sm:text-[1.75rem] font-semibold font-mono-tabular leading-tight text-stone-900 dark:text-stone-50">
-              {mostRecentDate ? formatDateBR(mostRecentDate) : '—'}
-            </p>
-            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-              {mostRecentDate ? 'data mais recente salva' : 'nenhum registro ainda'}
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-white dark:bg-[#1A1B18] border border-stone-200/90 dark:border-stone-800 p-5 sm:p-6">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-stone-500 dark:text-stone-400">
-              Referência
-            </p>
-            <p className="mt-2.5 text-xl sm:text-2xl font-semibold leading-tight text-stone-900 dark:text-stone-50">
-              {referenceHeadline}
-            </p>
-            <p className="mt-1.5 text-xs text-stone-500 dark:text-stone-400 tabular-nums">
-              {readyReferencesCount} de {DEFAULT_DIMENSION_IDS.length} dimensões com
-              referência individual disponível
-            </p>
+            <button
+              type="button"
+              onClick={() => onNavigate('evolucao')}
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-2 text-sm font-medium text-emerald-900 dark:text-emerald-300 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>Ver evolução</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[#F2EFE8]/85 dark:bg-[#1A1B18] border border-stone-200/90 dark:border-stone-800 p-5 flex items-start gap-3.5">
-          <div className="w-7 h-7 rounded-full bg-emerald-800/12 dark:bg-emerald-400/15 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0 mt-0.5">
-            <Info className="w-4 h-4" aria-hidden="true" />
+        <div className="p-5 sm:p-7 space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-2xl bg-white dark:bg-[#1A1B18] border border-stone-200/90 dark:border-stone-800 p-5 sm:p-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-stone-500 dark:text-stone-400">
+                Registros
+              </p>
+              <p className="mt-2.5 text-3xl font-semibold font-display tabular-nums text-stone-900 dark:text-stone-50">
+                {totalDays}
+              </p>
+              <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                {totalDays === 1 ? 'dia com registro' : 'dias com registro'}
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-white dark:bg-[#1A1B18] border border-stone-200/90 dark:border-stone-800 p-5 sm:p-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-stone-500 dark:text-stone-400">
+                Último registro
+              </p>
+              <p className="mt-2.5 text-2xl sm:text-[1.75rem] font-semibold font-mono-tabular leading-tight text-stone-900 dark:text-stone-50">
+                {mostRecentDate ? formatDateBR(mostRecentDate) : '—'}
+              </p>
+              <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                {mostRecentDate ? 'data mais recente salva' : 'nenhum registro ainda'}
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-white dark:bg-[#1A1B18] border border-stone-200/90 dark:border-stone-800 p-5 sm:p-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-stone-500 dark:text-stone-400">
+                Referência
+              </p>
+              <p className="mt-2.5 text-xl sm:text-2xl font-semibold leading-tight text-stone-900 dark:text-stone-50">
+                {referenceHeadline}
+              </p>
+              <p className="mt-1.5 text-xs text-stone-500 dark:text-stone-400 tabular-nums">
+                {readyReferencesCount} de {DEFAULT_DIMENSION_IDS.length} dimensões com
+                referência individual disponível
+              </p>
+            </div>
           </div>
-          <div>
-            <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
-              O que observar ao longo do tempo
-            </h3>
-            <p className="mt-1 text-xs sm:text-sm leading-relaxed text-stone-600 dark:text-stone-400">
-              O acompanhamento procura mudanças, continuidades e contextos. A ausência de
-              registro não significa ausência de alterações, e uma referência individual
-              não representa um estado ideal.
-            </p>
+
+          <div className="rounded-2xl bg-white/85 dark:bg-[#1A1B18] border border-stone-200/90 dark:border-stone-800 p-5 flex items-start gap-3.5">
+            <div className="w-7 h-7 rounded-full bg-emerald-800/12 dark:bg-emerald-400/15 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0 mt-0.5">
+              <Info className="w-4 h-4" aria-hidden="true" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+                O que observar ao longo do tempo
+              </h3>
+              <p className="mt-1 text-xs sm:text-sm leading-relaxed text-stone-600 dark:text-stone-400">
+                O acompanhamento procura mudanças, continuidades e contextos. A ausência de
+                registro não significa ausência de alterações, e uma referência individual
+                não representa um estado ideal.
+              </p>
+            </div>
           </div>
         </div>
       </section>
