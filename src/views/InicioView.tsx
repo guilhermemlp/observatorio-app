@@ -14,6 +14,7 @@ import {
   isDimensionAnswered,
 } from '../domain/dimensions';
 import { getReferenceStatus } from '../domain/reference';
+import { hasAnyUserData } from '../domain/validation';
 import type { NavSection, ObservatorioStore } from '../domain/types';
 import { formatDateBR, formatDateLongBR, getTodayISO } from '../lib/date';
 
@@ -135,10 +136,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {totalDays === 0 &&
-              store.notes.length === 0 &&
-              store.events.length === 0 &&
-              onLoadDemo && (
+            {!hasAnyUserData(store) && onLoadDemo && (
                 <button
                   type="button"
                   onClick={onLoadDemo}
@@ -291,9 +289,10 @@ export const InicioView: React.FC<InicioViewProps> = ({
           <div className="mt-6 pt-5 border-t border-stone-100 dark:border-stone-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
             {refStatuses.map(({ dim, status }) => {
               const ref = status.activeReference;
+              const observationsInBestWindow = 14 - status.neededForReference;
               const progressPct = ref
                 ? 100
-                : Math.min(100, Math.round((status.totalValidObservations / 14) * 100));
+                : Math.min(100, Math.round((observationsInBestWindow / 14) * 100));
 
               return (
                 <div key={dim.id} className="flex flex-col justify-between gap-3">
@@ -304,7 +303,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     <p className="mt-1 text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
                       {ref
                         ? `${ref.totalObservations} obs. · ${formatDateBR(ref.windowStart)}`
-                        : `${status.totalValidObservations} de 14 observações`}
+: `${observationsInBestWindow} de 14 obs. na melhor janela de 28 dias`}
                     </p>
                   </div>
 

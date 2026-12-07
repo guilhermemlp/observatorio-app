@@ -35,6 +35,19 @@ export function createEmptyStore(): ObservatorioStore {
   };
 }
 
+export function hasAnyUserData(store: ObservatorioStore): boolean {
+  return (
+    Object.keys(store.dailyEntries).length > 0 ||
+    store.notes.length > 0 ||
+    store.events.length > 0 ||
+    store.medications.length > 0 ||
+    store.medicationLogs.length > 0 ||
+    store.medicationChanges.length > 0 ||
+    Object.values(store.pinnedReferences).some((versions) => (versions?.length ?? 0) > 0) ||
+    Object.keys(store.cycleEntries).length > 0
+  );
+}
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

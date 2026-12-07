@@ -142,9 +142,7 @@ export const RhythmMatrix: React.FC<RhythmMatrixProps> = ({
           </p>
         </div>
         <div className="text-[11px] text-stone-500 dark:text-stone-400 flex flex-wrap items-center gap-3 shrink-0">
-          <span>1–2 abaixo</span>
-          <span>3 habitual/regular</span>
-          <span>4–5 acima</span>
+          <span>1–5: significado próprio de cada dimensão</span>
           <span>~ variou</span>
           <span>· sem registro</span>
         </div>

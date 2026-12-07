@@ -338,6 +338,7 @@ export function computeCycleSummary(entries: Record<ISODate, CycleEntry>): Cycle
   }
 
   const bleedingDurations: Array<{ start: ISODate; end: ISODate; days: number }> = [];
+  const seenBleedingIntervals = new Set<string>();
   for (const entry of allEntries) {
     if (entry.bleedingEndDate && isValidISODate(entry.bleedingEndDate)) {
       const start =
@@ -348,7 +349,9 @@ export function computeCycleSummary(entries: Record<ISODate, CycleEntry>): Cycle
           : null;
       if (start) {
         const diff = diffDaysISO(start, entry.bleedingEndDate);
-        if (diff >= 0) {
+        const intervalKey = `${start}:${entry.bleedingEndDate}`;
+        if (diff >= 0 && !seenBleedingIntervals.has(intervalKey)) {
+          seenBleedingIntervals.add(intervalKey);
           bleedingDurations.push({
             start,
             end: entry.bleedingEndDate,

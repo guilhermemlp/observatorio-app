@@ -723,7 +723,7 @@ export const EvolucaoView: React.FC<EvolucaoViewProps> = ({
               </p>
             </div>
 
-            {jointCombinations.length > 0 && (
+            {!hideSensitive && jointCombinations.length > 0 && (
               <div className="space-y-2">
                 <p className="text-xs font-semibold text-stone-800 dark:text-stone-200">
                   Combinações observadas em 3 ou mais datas
