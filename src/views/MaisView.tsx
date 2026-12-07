@@ -132,8 +132,11 @@ export const MaisView: React.FC<MaisViewProps> = ({
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   const activeMedications = useMemo(
-    () => store.medications.filter((m) => !m.archived),
-    [store.medications]
+    () =>
+      store.medications.filter(
+        (m) => !m.archived && (!m.endDate || m.endDate >= today)
+      ),
+    [store.medications, today]
   );
   const archivedMedications = useMemo(
     () => store.medications.filter((m) => m.archived),
