@@ -1,5 +1,5 @@
 import { Check, Copy, Download, Printer, X } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { computeCycleSummary } from '../domain/cycle';
 import {
   DIMENSIONS_BY_ID,
@@ -24,6 +24,7 @@ interface ConsultationSummaryModalProps {
   activeDimensions: DimensionId[];
   periodDays: 7 | 14 | 28;
   includeCycleOption?: boolean;
+  discreetMode?: boolean;
 }
 
 export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> = ({
@@ -33,12 +34,44 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
   activeDimensions,
   periodDays,
   includeCycleOption = false,
+  discreetMode = false,
 }) => {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const [includeEvents, setIncludeEvents] = useState(true);
   const [includeMedications, setIncludeMedications] = useState(true);
   const [includeNotes, setIncludeNotes] = useState(false);
   const [includeCycle, setIncludeCycle] = useState(false);
+  const [sensitiveOptionsConfirmed, setSensitiveOptionsConfirmed] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setSensitiveOptionsConfirmed(false);
+      return;
+    }
+    if (discreetMode) {
+      setSensitiveOptionsConfirmed(false);
+      setIncludeEvents(false);
+      setIncludeMedications(false);
+      setIncludeNotes(false);
+      setIncludeCycle(false);
+    }
+  }, [open, discreetMode]);
+
+  const sensitiveOptionsVisible = !discreetMode || sensitiveOptionsConfirmed;
+  const shouldIncludeEvents = sensitiveOptionsVisible && includeEvents;
+  const shouldIncludeMedications = sensitiveOptionsVisible && includeMedications;
+  const shouldIncludeNotes = sensitiveOptionsVisible && includeNotes;
+  const shouldIncludeCycle = sensitiveOptionsVisible && includeCycle;
+
+  const confirmSensitiveOptions = () => {
+    if (discreetMode && !sensitiveOptionsConfirmed) {
+      setIncludeEvents(false);
+      setIncludeMedications(false);
+      setIncludeNotes(false);
+      setIncludeCycle(false);
+      setSensitiveOptionsConfirmed(true);
+    }
+  };
 
   const today = getTodayISO();
   const startDate = addDaysISO(today, -(periodDays - 1));
@@ -102,7 +135,7 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
       );
     }
 
-    if (includeEvents) {
+    if (shouldIncludeEvents) {
       const periodEvents = store.events
         .filter((e) => e.date >= coverage.startDate && e.date <= coverage.endDate)
         .sort((a, b) => a.date.localeCompare(b.date));
@@ -121,7 +154,7 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
       }
     }
 
-    if (includeMedications) {
+    if (shouldIncludeMedications) {
       const activeMeds = store.medications.filter((m) => !m.archived);
       const periodLogs = store.medicationLogs.filter(
         (l) => l.date >= coverage.startDate && l.date <= coverage.endDate
@@ -153,7 +186,7 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
       }
     }
 
-    if (includeNotes) {
+    if (shouldIncludeNotes) {
       const periodNotes = store.notes
         .filter((n) => n.date >= coverage.startDate && n.date <= coverage.endDate)
         .sort((a, b) => a.date.localeCompare(b.date));
@@ -168,7 +201,7 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
       }
     }
 
-    if (includeCycle && hasCycleRecords) {
+    if (shouldIncludeCycle && hasCycleRecords) {
       const cycleSummary = computeCycleSummary(store.cycleEntries, startDate, today);
       lines.push('');
       lines.push(`CICLO MENSTRUAL (${cycleSummary.totalEntries} registros):`);
@@ -212,10 +245,10 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
     activeDimensions,
     periodDays,
     today,
-    includeEvents,
-    includeMedications,
-    includeNotes,
-    includeCycle,
+    shouldIncludeEvents,
+    shouldIncludeMedications,
+    shouldIncludeNotes,
+    shouldIncludeCycle,
     hasCycleRecords,
   ]);
 
@@ -295,6 +328,11 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
 
         <div className="p-6 overflow-y-auto flex-1 space-y-5 print:overflow-visible">
           {/* Optional sections selector */}
+          {discreetMode && (
+            <p className="no-print rounded-lg bg-stone-50 dark:bg-stone-900 px-3 py-2 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
+              Modo discreto ativo: acontecimentos, medicações, anotações e ciclo ficam fora do resumo até você selecionar explicitamente o que deseja incluir.
+            </p>
+          )}
           <div className="no-print flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-stone-700 dark:text-stone-300">
             <span className="font-medium text-stone-500 dark:text-stone-400">
               Incluir no texto:
@@ -302,8 +340,11 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
             <label className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer">
               <input
                 type="checkbox"
-                checked={includeEvents}
-                onChange={(e) => setIncludeEvents(e.target.checked)}
+                checked={shouldIncludeEvents}
+                onChange={(e) => {
+                  confirmSensitiveOptions();
+                  setIncludeEvents(e.target.checked);
+                }}
                 className="w-4 h-4 rounded accent-emerald-700"
               />
               <span>Acontecimentos</span>
@@ -311,8 +352,11 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
             <label className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer">
               <input
                 type="checkbox"
-                checked={includeMedications}
-                onChange={(e) => setIncludeMedications(e.target.checked)}
+                checked={shouldIncludeMedications}
+                onChange={(e) => {
+                  confirmSensitiveOptions();
+                  setIncludeMedications(e.target.checked);
+                }}
                 className="w-4 h-4 rounded accent-emerald-700"
               />
               <span>Medicações</span>
@@ -320,8 +364,11 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
             <label className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer">
               <input
                 type="checkbox"
-                checked={includeNotes}
-                onChange={(e) => setIncludeNotes(e.target.checked)}
+                checked={shouldIncludeNotes}
+                onChange={(e) => {
+                  confirmSensitiveOptions();
+                  setIncludeNotes(e.target.checked);
+                }}
                 className="w-4 h-4 rounded accent-emerald-700"
               />
               <span>Anotações do Caderno</span>
@@ -330,8 +377,11 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
               <label className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={includeCycle}
-                  onChange={(e) => setIncludeCycle(e.target.checked)}
+                  checked={shouldIncludeCycle}
+                  onChange={(e) => {
+                    confirmSensitiveOptions();
+                    setIncludeCycle(e.target.checked);
+                  }}
                   className="w-4 h-4 rounded accent-emerald-700"
                 />
                 <span>Ciclo menstrual</span>
