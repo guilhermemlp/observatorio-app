@@ -48,9 +48,9 @@ interface RegistrarViewProps {
   onSelectDate: (date: ISODate) => void;
   modules: OptionalModulesConfig;
   discreetMode?: boolean;
-  onSaveDaily: (entry: DailyEntry) => Promise<void>;
-  onSaveCycle: (entry: CycleEntry) => Promise<void>;
-  onSaveNote: (input: { id?: string; date: ISODate; content: string }) => Promise<void>;
+  onSaveDaily: (entry: DailyEntry) => Promise<boolean>;
+  onSaveCycle: (entry: CycleEntry) => Promise<boolean>;
+  onSaveNote: (input: { id?: string; date: ISODate; content: string }) => Promise<boolean>;
   onSaveMedicationLog: (input: {
     id?: string;
     medicationId: string;
@@ -58,7 +58,7 @@ interface RegistrarViewProps {
     status: MedicationLogStatus;
     time?: string;
     notes?: string;
-  }) => Promise<void>;
+  }) => Promise<boolean>;
   onDirtyChange?: (dirty: boolean) => void;
 }
 
@@ -143,7 +143,9 @@ export const RegistrarView: React.FC<RegistrarViewProps> = ({
   const [quickNoteOpen, setQuickNoteOpen] = useState(false);
   const [quickNoteText, setQuickNoteText] = useState('');
   const [quickNoteFeedback, setQuickNoteFeedback] = useState<string | null>(null);
+  const [quickNoteError, setQuickNoteError] = useState<string | null>(null);
   const [quickMedFeedback, setQuickMedFeedback] = useState<string | null>(null);
+  const [quickMedError, setQuickMedError] = useState<string | null>(null);
 
   const [pendingDateChange, setPendingDateChange] = useState<ISODate | null>(null);
 
@@ -164,7 +166,9 @@ export const RegistrarView: React.FC<RegistrarViewProps> = ({
     setCycleFeedback(null);
     setCycleError(null);
     setQuickNoteFeedback(null);
+    setQuickNoteError(null);
     setQuickMedFeedback(null);
+    setQuickMedError(null);
   }, [selectedDate, store.dailyEntries, store.cycleEntries]);
 
   const savedDailyComparable = useMemo(
@@ -315,11 +319,15 @@ export const RegistrarView: React.FC<RegistrarViewProps> = ({
         cleanedResponses[k as DimensionId] = v;
       }
     }
-    await onSaveDaily({
+    const saved = await onSaveDaily({
       date: selectedDate,
       responses: cleanedResponses,
       updatedAt: new Date().toISOString(),
     });
+    if (!saved) {
+      setDailyError('Não foi possível confirmar a gravação. Suas respostas permanecem no formulário; confira o aviso de armazenamento antes de tentar novamente.');
+      return;
+    }
     setDailyError(null);
     setDailyFeedback(`Registro diário de ${formatDateBR(selectedDate)} salvo localmente.`);
   };
@@ -337,10 +345,15 @@ export const RegistrarView: React.FC<RegistrarViewProps> = ({
 
   const handleSaveQuickNote = async () => {
     if (!quickNoteText.trim()) return;
-    await onSaveNote({
+    const saved = await onSaveNote({
       date: selectedDate,
       content: quickNoteText.trim(),
     });
+    if (!saved) {
+      setQuickNoteError('Não foi possível confirmar a gravação. O texto foi mantido neste campo.');
+      return;
+    }
+    setQuickNoteError(null);
     setQuickNoteText('');
     setQuickNoteFeedback(`Anotação salva no Caderno para ${formatDateBR(selectedDate)}.`);
   };
@@ -363,11 +376,15 @@ export const RegistrarView: React.FC<RegistrarViewProps> = ({
       setCycleError('A data de término do sangramento não pode ser futura.');
       return;
     }
-    await onSaveCycle({
+    const saved = await onSaveCycle({
       ...cycleDraft,
       date: selectedDate,
       updatedAt: new Date().toISOString(),
     });
+    if (!saved) {
+      setCycleError('Não foi possível confirmar a gravação. Os campos preenchidos foram mantidos; confira o aviso de armazenamento.');
+      return;
+    }
     setCycleError(null);
     setCycleFeedback(
       `Registro do ciclo menstrual para ${formatDateBR(selectedDate)} salvo.`
@@ -741,12 +758,17 @@ export const RegistrarView: React.FC<RegistrarViewProps> = ({
                           key={st}
                           type="button"
                           onClick={async () => {
-                            await onSaveMedicationLog({
+                            const saved = await onSaveMedicationLog({
                               id: existingLog?.id,
                               medicationId: med.id,
                               date: selectedDate,
                               status: st,
                             });
+                            if (!saved) {
+                              setQuickMedError('Não foi possível confirmar o registro de uso. Confira o aviso de armazenamento.');
+                              return;
+                            }
+                            setQuickMedError(null);
                             setQuickMedFeedback(
                               `${med.name}: ${MEDICATION_STATUS_LABELS[st]} registrado.`
                             );
@@ -766,6 +788,11 @@ export const RegistrarView: React.FC<RegistrarViewProps> = ({
               );
             })}
           </div>
+          {quickMedError && (
+            <p role="alert" className="text-xs text-rose-700 dark:text-rose-300 pt-1">
+              {quickMedError}
+            </p>
+          )}
           {quickMedFeedback && (
             <p
               role="status"
@@ -810,6 +837,11 @@ export const RegistrarView: React.FC<RegistrarViewProps> = ({
               placeholder="Escreva uma nota livre vinculada a esta data sem sair do registro..."
               className="w-full rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 px-3 py-2 text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400"
             />
+            {quickNoteError && (
+              <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">
+                {quickNoteError}
+              </p>
+            )}
             {quickNoteFeedback && (
               <p className="text-xs text-emerald-800 dark:text-emerald-300">
                 {quickNoteFeedback}
