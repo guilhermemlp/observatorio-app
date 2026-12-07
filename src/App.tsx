@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { BrandMark } from './components/BrandMark';
+import { LegacyDataMigration } from './components/LegacyDataMigration';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallBanner } from './components/PWAInstallButton';
@@ -41,6 +42,10 @@ export default function App() {
     loadError,
     retryLoad,
     storageError,
+    legacyMigration,
+    migrationError,
+    migrationBusy,
+    resolveLegacyMigration,
     saveDailyEntry,
     saveCycleEntry,
     saveNote,
@@ -101,6 +106,22 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   };
+
+  if (legacyMigration) {
+    return (
+      <div className="min-h-screen flex items-start justify-center bg-[#F7F5F0] px-4 py-6 text-stone-900 dark:bg-[#111210] dark:text-stone-100 sm:py-10">
+        <main className="w-full">
+          <LegacyDataMigration
+            migration={legacyMigration}
+            error={migrationError}
+            busy={migrationBusy}
+            onImport={(legacyStore) => void resolveLegacyMigration(legacyStore)}
+            onStartFresh={() => void resolveLegacyMigration(null)}
+          />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F5F0] text-stone-900 dark:bg-[#111210] dark:text-stone-100">
