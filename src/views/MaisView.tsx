@@ -692,6 +692,14 @@ export const MaisView: React.FC<MaisViewProps> = ({
                     onChange={(e) => setMedStart(e.target.value)}
                     className="min-h-[44px] w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm font-mono-tabular text-stone-900 dark:text-stone-100"
                   />
+                  {selectedLogMedication && (
+                    <p className="text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">
+                      Período cadastrado: {formatDateBR(selectedLogMedication.startDate)}
+                      {selectedLogMedication.endDate
+                        ? ` até ${formatDateBR(selectedLogMedication.endDate)}`
+                        : ' em diante'}.
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-1">
                   <label
@@ -942,12 +950,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
                   <input
                     id="log-date"
                     type="date"
-                    min={selectedLogMedication?.startDate}
-                    max={
-                      selectedLogMedication?.endDate && selectedLogMedication.endDate < today
-                        ? selectedLogMedication.endDate
-                        : today
-                    }
+                    max={today}
                     value={logDate}
                     onChange={(e) => setLogDate(e.target.value)}
                     className="min-h-[44px] w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm font-mono-tabular text-stone-900 dark:text-stone-100"
