@@ -1,8 +1,34 @@
 import { describe, expect, it } from 'vitest';
 import { buildSampleObservatorioStore } from './demoData';
-import { createEmptyStore, validateBackupPayload } from './validation';
+import { createEmptyStore, hasAnyUserData, validateBackupPayload } from './validation';
 
 describe('backup validation', () => {
+  it('detects medication-only and cycle-only data before demo replacement', () => {
+    const empty = createEmptyStore();
+    expect(hasAnyUserData(empty)).toBe(false);
+
+    const medicationOnly = createEmptyStore();
+    medicationOnly.medications.push({
+      id: 'med_1',
+      name: 'Medication',
+      dose: '10 mg',
+      frequency: 'daily',
+      startDate: '2026-12-01',
+      archived: true,
+      createdAt: '2026-12-01T10:00:00.000Z',
+      updatedAt: '2026-12-01T10:00:00.000Z',
+    });
+    expect(hasAnyUserData(medicationOnly)).toBe(true);
+
+    const cycleOnly = createEmptyStore();
+    cycleOnly.cycleEntries['2026-12-01'] = {
+      date: '2026-12-01',
+      cycleMood: 'Oscilação',
+      updatedAt: '2026-12-01T10:00:00.000Z',
+    };
+    expect(hasAnyUserData(cycleOnly)).toBe(true);
+  });
+
   it('accepts a valid observatorio-backup v1 payload', () => {
     const store = createEmptyStore();
     store.dailyEntries['2026-12-01'] = {
