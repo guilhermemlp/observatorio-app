@@ -51,8 +51,8 @@ interface MaisViewProps {
     startDate: ISODate;
     endDate?: ISODate;
     notes?: string;
-  }) => Promise<void>;
-  onToggleArchiveMedication: (id: string) => Promise<void>;
+  }) => Promise<boolean>;
+  onToggleArchiveMedication: (id: string) => Promise<boolean>;
   onSaveMedicationLog: (input: {
     id?: string;
     medicationId: string;
@@ -60,10 +60,10 @@ interface MaisViewProps {
     status: MedicationLogStatus;
     time?: string;
     notes?: string;
-  }) => Promise<void>;
-  onDeleteMedicationLog: (id: string) => Promise<void>;
-  onRestoreBackup: (data: ObservatorioStore) => Promise<void>;
-  onClearAllData: () => Promise<void>;
+  }) => Promise<boolean>;
+  onDeleteMedicationLog: (id: string) => Promise<boolean>;
+  onRestoreBackup: (data: ObservatorioStore) => Promise<boolean>;
+  onClearAllData: () => Promise<boolean>;
 }
 
 const MEDICATION_STATUS_OPTIONS = Object.entries(MEDICATION_STATUS_LABELS) as Array<
@@ -198,7 +198,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
       setMedError('A data de término não pode ser anterior ao início.');
       return;
     }
-    await onSaveMedication({
+    const saved = await onSaveMedication({
       id: editingMedId,
       name: medName,
       dose: medDose,
@@ -207,6 +207,11 @@ export const MaisView: React.FC<MaisViewProps> = ({
       endDate: medEnd || undefined,
       notes: medNotes,
     });
+    if (!saved) {
+      setMedError('Não foi possível confirmar a gravação. Os dados do cadastro foram mantidos.');
+      return;
+    }
+    setMedError(null);
     setMedFeedback(
       editingMedId ? 'Cadastro atualizado.' : 'Medicação cadastrada.'
     );
@@ -233,7 +238,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
       setLogError('A data do registro não pode ser futura.');
       return;
     }
-    await onSaveMedicationLog({
+    const saved = await onSaveMedicationLog({
       id: editingLogId,
       medicationId: chosenMedId,
       date: logDate,
@@ -241,6 +246,11 @@ export const MaisView: React.FC<MaisViewProps> = ({
       time: logTime,
       notes: logNotes,
     });
+    if (!saved) {
+      setLogError('Não foi possível confirmar a gravação. Os campos do registro foram mantidos.');
+      return;
+    }
+    setLogError(null);
     setLogFeedback(editingLogId ? 'Uso atualizado.' : 'Uso registrado.');
     resetLogForm();
   };
@@ -266,14 +276,22 @@ export const MaisView: React.FC<MaisViewProps> = ({
 
   const handleConfirmRestore = async () => {
     if (!restoreValidation?.valid || !restoreValidation.backup) return;
-    await onRestoreBackup(restoreValidation.backup.data);
+    const saved = await onRestoreBackup(restoreValidation.backup.data);
+    if (!saved) {
+      setRestoreFeedback('Não foi possível confirmar a restauração. Os dados anteriores foram mantidos; confira o aviso de armazenamento.');
+      return;
+    }
     setRestoreValidation(null);
     setRestoreFeedback('Backup restaurado com sucesso. Os dados atuais foram substituídos.');
   };
 
   const handleLoadDemo = async () => {
     const demoStore = buildSampleObservatorioStore(today);
-    await onRestoreBackup(demoStore);
+    const saved = await onRestoreBackup(demoStore);
+    if (!saved) {
+      setRestoreFeedback('Não foi possível carregar os dados de demonstração porque o armazenamento não confirmou a gravação.');
+      return;
+    }
     setConfirmDemoOpen(false);
     setRestoreFeedback(
       'Conjunto ilustrativo de 35 dias carregado. Você já pode explorar a área Evolução ou limpar tudo a qualquer momento.'
@@ -281,7 +299,11 @@ export const MaisView: React.FC<MaisViewProps> = ({
   };
 
   const handleConfirmReset = async () => {
-    await onClearAllData();
+    const saved = await onClearAllData();
+    if (!saved) {
+      setRestoreFeedback('Não foi possível confirmar a limpeza. Nenhuma alteração foi aplicada.');
+      return;
+    }
     setConfirmResetOpen(false);
     setRestoreFeedback('Todos os registros locais foram removidos deste navegador.');
   };
