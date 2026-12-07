@@ -247,6 +247,25 @@ export function findReferenceWindowFromObservations(
   return candidates.length > 0 ? candidates[candidates.length - 1] : null;
 }
 
+function countBest28DayWindow(
+  observations: Array<{ date: ISODate; value: ScaleValue }>
+): number {
+  let left = 0;
+  let best = 0;
+
+  for (let right = 0; right < observations.length; right += 1) {
+    while (
+      left <= right &&
+      diffDaysISO(observations[left].date, observations[right].date) > 27
+    ) {
+      left += 1;
+    }
+    best = Math.max(best, right - left + 1);
+  }
+
+  return best;
+}
+
 export function getReferenceStatus(
   store: ObservatorioStore,
   dimensionId: DimensionId
@@ -279,6 +298,7 @@ export function getReferenceStatus(
   }
 
   const candidate = findReferenceWindowFromObservations(dimensionId, observations);
+  const bestWindowCount = countBest28DayWindow(observations);
   return {
     dimensionId,
     activeReference: candidate,
@@ -287,7 +307,7 @@ export function getReferenceStatus(
     latestPinned: null,
     recalibrationCandidate: null,
     totalValidObservations: observations.length,
-    neededForReference: candidate ? 0 : Math.max(0, 14 - observations.length),
+    neededForReference: candidate ? 0 : Math.max(0, 14 - bestWindowCount),
   };
 }
 
@@ -467,11 +487,11 @@ export function findSustainedSequences(
     .filter((e) => {
       if (startDate && e.date < startDate) return false;
       if (endDate && e.date > endDate) return false;
-      return e.responses[dimensionId]?.value !== undefined;
+      return isScaleValue(e.responses[dimensionId]?.value);
     })
     .map((e) => ({
       date: e.date,
-      value: e.responses[dimensionId]!.value as DimensionMainValue,
+      value: e.responses[dimensionId]!.value as ScaleValue,
     }))
     .sort((a, b) => a.date.localeCompare(b.date));
 
@@ -551,7 +571,7 @@ export function findJointCombinations(
         value: entry.responses[dimId]?.value,
       }))
       .filter((item): item is { dimId: DimensionId; value: DimensionMainValue } =>
-        item.value !== undefined
+        item.value !== undefined && item.value !== 'unable'
       );
 
     for (let i = 0; i < answered.length; i += 1) {
