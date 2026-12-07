@@ -7,6 +7,7 @@ import { formatDateBR } from '../lib/date';
 interface LegacyDataMigrationProps {
   migration: LegacyMigrationPrompt;
   error?: string | null;
+  busy?: boolean;
   onImport: (store: LegacyMigrationPrompt['candidates'][number]['store']) => void;
   onStartFresh: () => void;
 }
@@ -14,6 +15,7 @@ interface LegacyDataMigrationProps {
 export const LegacyDataMigration: React.FC<LegacyDataMigrationProps> = ({
   migration,
   error,
+  busy = false,
   onImport,
   onStartFresh,
 }) => {
@@ -187,13 +189,14 @@ export const LegacyDataMigration: React.FC<LegacyDataMigrationProps> = ({
           <button
             type="button"
             onClick={onStartFresh}
+            disabled={busy}
             className="min-h-[44px] rounded-xl border border-stone-300 dark:border-stone-700 px-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-900"
           >
             Começar com base vazia
           </button>
           <button
             type="button"
-            disabled={!selectedCandidate}
+            disabled={!selectedCandidate || busy}
             onClick={() => {
               if (selectedCandidate) onImport(selectedCandidate.store);
             }}
