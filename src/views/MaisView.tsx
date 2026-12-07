@@ -128,6 +128,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
   const [restoreValidation, setRestoreValidation] =
     useState<BackupValidationResult | null>(null);
   const [restoreFeedback, setRestoreFeedback] = useState<string | null>(null);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
   const [confirmDemoOpen, setConfirmDemoOpen] = useState(false);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
@@ -259,6 +260,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     setRestoreFeedback(null);
+    setRestoreError(null);
     try {
       const text = await file.text();
       const parsed = JSON.parse(text);
@@ -278,7 +280,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
     if (!restoreValidation?.valid || !restoreValidation.backup) return;
     const saved = await onRestoreBackup(restoreValidation.backup.data);
     if (!saved) {
-      setRestoreFeedback('Não foi possível confirmar a restauração. Os dados anteriores foram mantidos; confira o aviso de armazenamento.');
+      setRestoreError('Não foi possível confirmar a restauração. Os dados anteriores foram mantidos; confira o aviso de armazenamento.');
       return;
     }
     setRestoreValidation(null);
@@ -289,7 +291,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
     const demoStore = buildSampleObservatorioStore(today);
     const saved = await onRestoreBackup(demoStore);
     if (!saved) {
-      setRestoreFeedback('Não foi possível carregar os dados de demonstração porque o armazenamento não confirmou a gravação.');
+      setRestoreError('Não foi possível carregar os dados de demonstração porque o armazenamento não confirmou a gravação.');
       return;
     }
     setConfirmDemoOpen(false);
@@ -301,7 +303,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
   const handleConfirmReset = async () => {
     const saved = await onClearAllData();
     if (!saved) {
-      setRestoreFeedback('Não foi possível confirmar a limpeza. Nenhuma alteração foi aplicada.');
+      setRestoreError('Não foi possível confirmar a limpeza. Nenhuma alteração foi aplicada.');
       return;
     }
     setConfirmResetOpen(false);
@@ -1214,6 +1216,15 @@ export const MaisView: React.FC<MaisViewProps> = ({
             )}
           </div>
         </div>
+
+        {restoreError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 p-4 text-sm text-rose-800 dark:text-rose-200"
+          >
+            {restoreError}
+          </div>
+        )}
 
         {restoreFeedback && (
           <div
