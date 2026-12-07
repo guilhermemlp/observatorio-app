@@ -120,4 +120,32 @@ describe('backup validation', () => {
     expect(result.valid).toBe(false);
     expect(result.errors.length).toBeGreaterThanOrEqual(2);
   });
+
+  it('rejects a medication end date earlier than its start date', () => {
+    const store = createEmptyStore();
+    store.medications.push({
+      id: 'med_invalid_interval',
+      name: 'Medication',
+      dose: '10 mg',
+      frequency: 'daily',
+      startDate: '2026-12-05',
+      endDate: '2026-12-04',
+      archived: false,
+      createdAt: '2026-12-01T10:00:00.000Z',
+      updatedAt: '2026-12-01T10:00:00.000Z',
+    });
+
+    const result = validateBackupPayload({
+      format: 'observatorio-backup',
+      version: 1,
+      exportedAt: '2026-12-07T10:00:00.000Z',
+      data: store,
+    });
+
+    expect(result.valid).toBe(false);
+    expect(result.errors).toContain(
+      'Há cadastro de medicação com estrutura ou datas inválidas.'
+    );
+  });
+
 });
