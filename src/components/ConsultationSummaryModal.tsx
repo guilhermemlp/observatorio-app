@@ -1,6 +1,7 @@
 import { Check, Copy, Download, Printer, X } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { computeCycleSummary } from '../domain/cycle';
+import { getMedicationLifecycleStatus, isMedicationActiveOnDate } from '../domain/medications';
 import {
   DIMENSIONS_BY_ID,
   EVENT_CATEGORY_LABELS,
@@ -155,16 +156,29 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
     }
 
     if (shouldIncludeMedications) {
-      const activeMeds = store.medications.filter((m) => !m.archived);
       const periodLogs = store.medicationLogs.filter(
         (l) => l.date >= coverage.startDate && l.date <= coverage.endDate
       );
+      const relevantMeds = store.medications.filter(
+        (med) =>
+          isMedicationActiveOnDate(med, today) ||
+          periodLogs.some((log) => log.medicationId === med.id)
+      );
       lines.push('');
-      lines.push(`MEDICAÇÕES CADASTRADAS (${activeMeds.length} ativas):`);
-      if (activeMeds.length === 0) {
-        lines.push('- Nenhuma medicação ativa cadastrada.');
+      lines.push('MEDICAÇÕES (ativas hoje ou com registros no período):');
+      if (relevantMeds.length === 0) {
+        lines.push('- Nenhuma medicação ativa hoje ou com uso registrado no período.');
       } else {
-        for (const m of activeMeds) {
+        for (const m of relevantMeds) {
+          const lifecycle = getMedicationLifecycleStatus(m, today);
+          const lifecycleLabel =
+            lifecycle === 'active'
+              ? 'ativa hoje'
+              : lifecycle === 'ended'
+              ? `encerrada em ${m.endDate ? formatDateBR(m.endDate) : 'data não informada'}`
+              : lifecycle === 'archived'
+              ? 'arquivada'
+              : `início previsto para ${formatDateBR(m.startDate)}`;
           const logsForMed = periodLogs.filter((l) => l.medicationId === m.id);
           const byStatus = logsForMed.reduce((acc, l) => {
             const label = MEDICATION_STATUS_LABELS[l.status];
@@ -178,7 +192,7 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
                   .join(', ')}`
               : '';
           lines.push(
-            `- ${m.name}${m.dose ? ` (${m.dose})` : ''}${
+            `- ${m.name} [${lifecycleLabel}]${m.dose ? ` (${m.dose})` : ''}${
               m.frequency ? ` · ${m.frequency}` : ''
             }${logStr}`
           );

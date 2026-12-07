@@ -16,6 +16,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PWAInstallButton } from '../components/PWAInstallButton';
 import { buildSampleObservatorioStore } from '../domain/demoData';
+import {
+  getMedicationLifecycleStatus,
+  isMedicationActiveOnDate,
+  isMedicationDateWithinRecordedPeriod,
+} from '../domain/medications';
 import { MEDICATION_STATUS_LABELS } from '../domain/dimensions';
 import type {
   ISODate,
@@ -110,7 +115,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
   const [medNotes, setMedNotes] = useState('');
   const [medError, setMedError] = useState<string | null>(null);
   const [medFeedback, setMedFeedback] = useState<string | null>(null);
-  const [showArchivedMeds, setShowArchivedMeds] = useState(false);
+  const [showInactiveMeds, setShowInactiveMeds] = useState(false);
 
   // Medication log form state
   const [editingLogId, setEditingLogId] = useState<string | undefined>(undefined);
@@ -133,15 +138,17 @@ export const MaisView: React.FC<MaisViewProps> = ({
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   const activeMedications = useMemo(
-    () =>
-      store.medications.filter(
-        (m) => !m.archived && (!m.endDate || m.endDate >= today)
-      ),
+    () => store.medications.filter((med) => isMedicationActiveOnDate(med, today)),
     [store.medications, today]
   );
-  const archivedMedications = useMemo(
-    () => store.medications.filter((m) => m.archived),
-    [store.medications]
+  const inactiveMedications = useMemo(
+    () => store.medications.filter((med) => !isMedicationActiveOnDate(med, today)),
+    [store.medications, today]
+  );
+  const defaultLogMedicationId =
+    activeMedications[0]?.id ?? store.medications[0]?.id ?? '';
+  const selectedLogMedication = store.medications.find(
+    (med) => med.id === (logMedId || defaultLogMedicationId)
   );
 
   const medicationsById = useMemo(() => {
@@ -173,6 +180,17 @@ export const MaisView: React.FC<MaisViewProps> = ({
     store.medications.length +
     store.medicationLogs.length +
     Object.keys(store.cycleEntries).length;
+
+  const handleEditMedication = (med: Medication) => {
+    setEditingMedId(med.id);
+    setMedName(med.name);
+    setMedDose(med.dose);
+    setMedFreq(med.frequency);
+    setMedStart(med.startDate);
+    setMedEnd(med.endDate ?? '');
+    setMedNotes(med.notes ?? '');
+    setMedFeedback(null);
+  };
 
   const resetMedForm = () => {
     setEditingMedId(undefined);
@@ -230,13 +248,26 @@ export const MaisView: React.FC<MaisViewProps> = ({
 
   const handleSaveLog = async (e: React.FormEvent) => {
     e.preventDefault();
-    const chosenMedId = logMedId || activeMedications[0]?.id || '';
+    const chosenMedId = logMedId || defaultLogMedicationId;
     if (!chosenMedId) {
       setLogError('Cadastre uma medicação antes de registrar o uso.');
       return;
     }
     if (!logDate || logDate > today) {
       setLogError('A data do registro não pode ser futura.');
+      return;
+    }
+    const selectedMedication = store.medications.find((med) => med.id === chosenMedId);
+    if (!selectedMedication) {
+      setLogError('Selecione uma medicação cadastrada.');
+      return;
+    }
+    if (!isMedicationDateWithinRecordedPeriod(selectedMedication, logDate)) {
+      setLogError(
+        logDate < selectedMedication.startDate
+          ? 'A data do registro não pode ser anterior ao início informado no cadastro.'
+          : 'A data do registro não pode ser posterior ao término informado no cadastro.'
+      );
       return;
     }
     const saved = await onSaveMedicationLog({
@@ -661,6 +692,14 @@ export const MaisView: React.FC<MaisViewProps> = ({
                     onChange={(e) => setMedStart(e.target.value)}
                     className="min-h-[44px] w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm font-mono-tabular text-stone-900 dark:text-stone-100"
                   />
+                  {selectedLogMedication && (
+                    <p className="text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">
+                      Período cadastrado: {formatDateBR(selectedLogMedication.startDate)}
+                      {selectedLogMedication.endDate
+                        ? ` até ${formatDateBR(selectedLogMedication.endDate)}`
+                        : ' em diante'}.
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-1">
                   <label
@@ -734,15 +773,15 @@ export const MaisView: React.FC<MaisViewProps> = ({
                 <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
                   Cadastros ativos ({activeMedications.length})
                 </h3>
-                {archivedMedications.length > 0 && (
+                {inactiveMedications.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setShowArchivedMeds((v) => !v)}
+                    onClick={() => setShowInactiveMeds((v) => !v)}
                     className="min-h-[40px] px-2 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
                   >
-                    {showArchivedMeds
-                      ? 'Ocultar arquivadas'
-                      : `Ver arquivadas (${archivedMedications.length})`}
+                    {showInactiveMeds
+                      ? 'Ocultar outros cadastros'
+                      : `Ver outros cadastros (${inactiveMedications.length})`}
                   </button>
                 )}
               </div>
@@ -781,16 +820,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
-                          onClick={() => {
-                            setEditingMedId(med.id);
-                            setMedName(med.name);
-                            setMedDose(med.dose);
-                            setMedFreq(med.frequency);
-                            setMedStart(med.startDate);
-                            setMedEnd(med.endDate ?? '');
-                            setMedNotes(med.notes ?? '');
-                            setMedFeedback(null);
-                          }}
+                          onClick={() => handleEditMedication(med)}
                           aria-label={`Editar ${med.name}`}
                           className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
                         >
@@ -810,29 +840,57 @@ export const MaisView: React.FC<MaisViewProps> = ({
                 </div>
               )}
 
-              {showArchivedMeds && archivedMedications.length > 0 && (
+              {showInactiveMeds && inactiveMedications.length > 0 && (
                 <div className="pt-4 border-t border-stone-100 dark:border-stone-800/80 space-y-2">
                   <p className="text-xs font-semibold text-stone-500 dark:text-stone-400">
-                    Cadastros arquivados (registros de uso preservados)
+                    Outros cadastros (encerrados, arquivados ou com início futuro)
                   </p>
-                  {archivedMedications.map((med) => (
-                    <div
-                      key={med.id}
-                      className="py-2 flex items-center justify-between gap-4 text-xs"
-                    >
-                      <span className="text-stone-600 dark:text-stone-300">
-                        {med.name} {med.dose ? `· ${med.dose}` : ''}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onToggleArchiveMedication(med.id)}
-                        className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+                  {inactiveMedications.map((med) => {
+                    const lifecycle = getMedicationLifecycleStatus(med, today);
+                    const statusLabel =
+                      lifecycle === 'archived'
+                        ? 'Arquivada'
+                        : lifecycle === 'ended'
+                        ? 'Encerrada'
+                        : 'Início previsto';
+                    return (
+                      <div
+                        key={med.id}
+                        className="py-2 flex items-center justify-between gap-4 text-xs"
                       >
-                        <ArchiveRestore className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Reativar</span>
-                      </button>
-                    </div>
-                  ))}
+                        <div className="min-w-0">
+                          <p className="font-medium text-stone-700 dark:text-stone-200">
+                            {med.name} {med.dose ? `· ${med.dose}` : ''}
+                          </p>
+                          <p className="mt-0.5 text-stone-500 dark:text-stone-400">
+                            {statusLabel} · início {formatDateBR(med.startDate)}
+                            {med.endDate ? ` · término ${formatDateBR(med.endDate)}` : ''}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleEditMedication(med)}
+                            aria-label={`Editar ${med.name}`}
+                            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          {med.archived && (
+                            <button
+                              type="button"
+                              onClick={() => onToggleArchiveMedication(med.id)}
+                              aria-label={`Desarquivar ${med.name}`}
+                              className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+                            >
+                              <ArchiveRestore className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Desarquivar</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -858,7 +916,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
                 </label>
                 <select
                   id="log-med"
-                  value={logMedId || activeMedications[0]?.id || ''}
+                  value={logMedId || defaultLogMedicationId}
                   onChange={(e) => setLogMedId(e.target.value)}
                   className="min-h-[44px] w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm text-stone-900 dark:text-stone-100"
                 >
@@ -868,7 +926,13 @@ export const MaisView: React.FC<MaisViewProps> = ({
                     store.medications.map((m) => (
                       <option key={m.id} value={m.id}>
                         {m.name} {m.dose ? `(${m.dose})` : ''}
-                        {m.archived ? ' [Arquivada]' : ''}
+                        {getMedicationLifecycleStatus(m, today) === 'archived'
+                          ? ' [Arquivada]'
+                          : getMedicationLifecycleStatus(m, today) === 'ended'
+                          ? ' [Encerrada]'
+                          : getMedicationLifecycleStatus(m, today) === 'scheduled'
+                          ? ' [Início futuro]'
+                          : ''}
                       </option>
                     ))
                   )}

@@ -207,8 +207,10 @@ export const LongitudinalChart: React.FC<LongitudinalChartProps> = ({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-stone-600 dark:text-stone-400">
-          Escala descritiva de 1 a 5 ({formatDateBR(startDate)} – {formatDateBR(endDate)}
-          ). Linhas conectam apenas dias consecutivos registrados.
+          Escala numérica de 1 a 5 ({formatDateBR(startDate)} – {formatDateBR(endDate)}).
+          O significado varia por dimensão: alturas iguais não indicam a mesma condição nem
+          uma direção comum de melhora ou piora. As linhas conectam observações sucessivas,
+          mesmo quando há dias sem registro entre elas.
           {interactive ? ' Toque em uma data do gráfico para inspecionar.' : ''}
         </p>
       </div>
