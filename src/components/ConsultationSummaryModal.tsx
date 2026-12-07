@@ -168,7 +168,12 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
     }
 
     if (includeCycle && hasCycleRecords) {
-      const cycleSummary = computeCycleSummary(store.cycleEntries);
+      const cycleEntriesInPeriod = Object.fromEntries(
+        Object.entries(store.cycleEntries).filter(
+          ([date]) => date >= startDate && date <= today
+        )
+      );
+      const cycleSummary = computeCycleSummary(cycleEntriesInPeriod);
       lines.push('');
       lines.push(`CICLO MENSTRUAL (${cycleSummary.totalEntries} registros):`);
       if (cycleSummary.startDates.length > 0) {
