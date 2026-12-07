@@ -822,6 +822,7 @@ export const EvolucaoView: React.FC<EvolucaoViewProps> = ({
         activeDimensions={availableDimensions}
         periodDays={periodDays}
         includeCycleOption={modules.menstrualCycle}
+        discreetMode={discreetMode}
       />
     </div>
   );
