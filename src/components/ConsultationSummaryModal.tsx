@@ -1,5 +1,5 @@
 import { Check, Copy, Download, Printer, X } from 'lucide-react';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { computeCycleSummary } from '../domain/cycle';
 import {
   DIMENSIONS_BY_ID,
@@ -15,6 +15,7 @@ import type { DimensionId, ObservatorioStore } from '../domain/types';
 import { addDaysISO, formatDateBR, getTodayISO } from '../lib/date';
 import { triggerFileDownload } from '../lib/exports';
 import { LongitudinalChart } from './LongitudinalChart';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface ConsultationSummaryModalProps {
   open: boolean;
@@ -218,16 +219,7 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
     hasCycleRecords,
   ]);
 
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, onClose]);
+  const dialogRef = useDialogFocus<HTMLDivElement>(open, onClose);
 
   if (!open) return null;
 
@@ -266,6 +258,8 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="consultation-summary-title"
