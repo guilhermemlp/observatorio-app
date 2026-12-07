@@ -1,0 +1,421 @@
+import { Check, Copy, Download, Printer, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { computeCycleSummary } from '../domain/cycle';
+import {
+  DIMENSIONS_BY_ID,
+  EVENT_CATEGORY_LABELS,
+  MEDICATION_STATUS_LABELS,
+} from '../domain/dimensions';
+import {
+  computeDimensionDistribution,
+  computePeriodCoverage,
+  getReferenceStatus,
+} from '../domain/reference';
+import type { DimensionId, ObservatorioStore } from '../domain/types';
+import { addDaysISO, formatDateBR, getTodayISO } from '../lib/date';
+import { triggerFileDownload } from '../lib/exports';
+import { LongitudinalChart } from './LongitudinalChart';
+
+interface ConsultationSummaryModalProps {
+  open: boolean;
+  onClose: () => void;
+  store: ObservatorioStore;
+  activeDimensions: DimensionId[];
+  periodDays: 7 | 14 | 28;
+  includeCycleOption?: boolean;
+}
+
+export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> = ({
+  open,
+  onClose,
+  store,
+  activeDimensions,
+  periodDays,
+  includeCycleOption = false,
+}) => {
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
+  const [includeEvents, setIncludeEvents] = useState(true);
+  const [includeMedications, setIncludeMedications] = useState(true);
+  const [includeNotes, setIncludeNotes] = useState(false);
+  const [includeCycle, setIncludeCycle] = useState(false);
+
+  const today = getTodayISO();
+  const startDate = addDaysISO(today, -(periodDays - 1));
+  const hasCycleRecords =
+    includeCycleOption || Object.keys(store.cycleEntries).length > 0;
+
+  const summaryText = useMemo(() => {
+    const coverage = computePeriodCoverage(store.dailyEntries, periodDays, today);
+    const lines: string[] = [];
+
+    lines.push('RESUMO DESCRITIVO DE OBSERVAÇÕES — OBSERVATÓRIO');
+    lines.push(
+      `Período: ${formatDateBR(coverage.startDate)} a ${formatDateBR(
+        coverage.endDate
+      )} (${periodDays} dias)`
+    );
+    lines.push(
+      `Cobertura: ${coverage.daysWithEntry} dias com algum registro · ${coverage.daysWithoutEntry} dias sem registro (desconhecidos) · ${coverage.daysWithAllFiveDefault} dias com os 5 blocos padrão.`
+    );
+    lines.push('');
+    lines.push('DISTRIBUIÇÃO POR DIMENSÃO (somente dias respondidos):');
+
+    for (const dimId of activeDimensions) {
+      const def = DIMENSIONS_BY_ID[dimId];
+      const dist = computeDimensionDistribution(
+        store.dailyEntries,
+        dimId,
+        coverage.startDate,
+        coverage.endDate
+      );
+      const refStatus = getReferenceStatus(store, dimId);
+      if (dist.answeredDays === 0) {
+        lines.push(`- ${def.title}: sem respostas no período.`);
+        continue;
+      }
+      const scaleSummary = def.scaleOptions
+        .filter((o) => dist.scaleCounts[o.value] > 0)
+        .map(
+          (o) =>
+            `${o.label}: ${dist.scaleCounts[o.value]} (${dist.scalePercentages[o.value]}%)`
+        )
+        .join(' | ');
+      const extras: string[] = [];
+      if (dist.extraCounts.varied > 0) {
+        extras.push(`Variou bastante: ${dist.extraCounts.varied}`);
+      }
+      if (dist.extraCounts.unable > 0) {
+        extras.push(`Não consegui avaliar: ${dist.extraCounts.unable}`);
+      }
+      const refNote =
+        refStatus.isPinned && refStatus.latestPinned
+          ? ` [Ref. fixada v${refStatus.latestPinned.version}: ${formatDateBR(
+              refStatus.latestPinned.windowStart
+            )}–${formatDateBR(refStatus.latestPinned.windowEnd)}]`
+          : '';
+
+      lines.push(
+        `- ${def.title} (${dist.answeredDays} dias respondidos)${refNote}: ${
+          scaleSummary || 'apenas opções fora da escala/detalhes'
+        }${extras.length > 0 ? ` · ${extras.join(', ')}` : ''}`
+      );
+    }
+
+    if (includeEvents) {
+      const periodEvents = store.events
+        .filter((e) => e.date >= coverage.startDate && e.date <= coverage.endDate)
+        .sort((a, b) => a.date.localeCompare(b.date));
+      lines.push('');
+      lines.push(`ACONTECIMENTOS NO PERÍODO (${periodEvents.length}):`);
+      if (periodEvents.length === 0) {
+        lines.push('- Nenhum acontecimento registrado neste período.');
+      } else {
+        for (const ev of periodEvents) {
+          lines.push(
+            `- ${formatDateBR(ev.date)} · ${ev.title} (${
+              EVENT_CATEGORY_LABELS[ev.category]
+            }${ev.intensity ? `, intensidade ${ev.intensity}/5` : ''})`
+          );
+        }
+      }
+    }
+
+    if (includeMedications) {
+      const activeMeds = store.medications.filter((m) => !m.archived);
+      const periodLogs = store.medicationLogs.filter(
+        (l) => l.date >= coverage.startDate && l.date <= coverage.endDate
+      );
+      lines.push('');
+      lines.push(`MEDICAÇÕES CADASTRADAS (${activeMeds.length} ativas):`);
+      if (activeMeds.length === 0) {
+        lines.push('- Nenhuma medicação ativa cadastrada.');
+      } else {
+        for (const m of activeMeds) {
+          const logsForMed = periodLogs.filter((l) => l.medicationId === m.id);
+          const byStatus = logsForMed.reduce((acc, l) => {
+            const label = MEDICATION_STATUS_LABELS[l.status];
+            acc[label] = (acc[label] ?? 0) + 1;
+            return acc;
+          }, {} as Record<string, number>);
+          const logStr =
+            logsForMed.length > 0
+              ? ` · Uso registrado (${logsForMed.length}): ${Object.entries(byStatus)
+                  .map(([k, v]) => `${k}: ${v}`)
+                  .join(', ')}`
+              : '';
+          lines.push(
+            `- ${m.name}${m.dose ? ` (${m.dose})` : ''}${
+              m.frequency ? ` · ${m.frequency}` : ''
+            }${logStr}`
+          );
+        }
+      }
+    }
+
+    if (includeNotes) {
+      const periodNotes = store.notes
+        .filter((n) => n.date >= coverage.startDate && n.date <= coverage.endDate)
+        .sort((a, b) => a.date.localeCompare(b.date));
+      lines.push('');
+      lines.push(`ANOTAÇÕES DO CADERNO NO PERÍODO (${periodNotes.length}):`);
+      if (periodNotes.length === 0) {
+        lines.push('- Nenhuma anotação registrada neste período.');
+      } else {
+        for (const n of periodNotes) {
+          lines.push(`- ${formatDateBR(n.date)}: ${n.content}`);
+        }
+      }
+    }
+
+    if (includeCycle && hasCycleRecords) {
+      const cycleSummary = computeCycleSummary(store.cycleEntries);
+      lines.push('');
+      lines.push(`CICLO MENSTRUAL (${cycleSummary.totalEntries} registros):`);
+      if (cycleSummary.startDates.length > 0) {
+        lines.push(
+          `- Inícios informados: ${cycleSummary.startDates.map(formatDateBR).join(', ')}`
+        );
+      } else {
+        lines.push('- Nenhum início de ciclo informado.');
+      }
+      if (cycleSummary.intervalsDays.length > 0) {
+        lines.push(
+          `- Intervalos observados: ${cycleSummary.intervalsDays
+            .map(
+              (item) =>
+                `${item.days} dias (${formatDateBR(item.from)}–${formatDateBR(item.to)})`
+            )
+            .join(' · ')}`
+        );
+      }
+      if (cycleSummary.bleedingDurations.length > 0) {
+        lines.push(
+          `- Durações de sangramento: ${cycleSummary.bleedingDurations
+            .map(
+              (item) =>
+                `${item.days} dias (${formatDateBR(item.start)}–${formatDateBR(item.end)})`
+            )
+            .join(' · ')}`
+        );
+      }
+    }
+
+    lines.push('');
+    lines.push(
+      'Nota: documento descritivo gerado a partir de autorregistros pessoais locais. Não constitui diagnóstico, avaliação clínica ou relação causal.'
+    );
+
+    return lines.join('\n');
+  }, [
+    store,
+    activeDimensions,
+    periodDays,
+    today,
+    includeEvents,
+    includeMedications,
+    includeNotes,
+    includeCycle,
+    hasCycleRecords,
+  ]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const handleCopy = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(summaryText);
+        setCopyStatus('copied');
+        setTimeout(() => setCopyStatus('idle'), 2500);
+        return;
+      }
+      throw new Error('Clipboard API indisponível');
+    } catch {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = summaryText;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) {
+          setCopyStatus('copied');
+          setTimeout(() => setCopyStatus('idle'), 2500);
+          return;
+        }
+      } catch {
+        // Fallback failed as well
+      }
+      setCopyStatus('error');
+      setTimeout(() => setCopyStatus('idle'), 4500);
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="consultation-summary-title"
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 backdrop-blur-xs p-4 print:static print:bg-white print:p-0"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="print-light w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#1A1B18] border border-stone-200 dark:border-stone-800 shadow-xl overflow-hidden print:max-w-none print:max-h-none print:border-0 print:shadow-none print:overflow-visible"
+      >
+        <div className="px-6 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between gap-4">
+          <div>
+            <h2
+              id="consultation-summary-title"
+              className="text-lg font-semibold text-stone-900 dark:text-stone-100"
+            >
+              Resumo descritivo para conversa ou consulta
+            </h2>
+            <p className="text-xs text-stone-500 dark:text-stone-400">
+              Compilação factual dos últimos {periodDays} dias ({formatDateBR(startDate)}{' '}
+              – {formatDateBR(today)}), sem interpretações diagnósticas.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar resumo"
+            className="no-print min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="p-6 overflow-y-auto flex-1 space-y-5 print:overflow-visible">
+          {/* Optional sections selector */}
+          <div className="no-print flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-stone-700 dark:text-stone-300">
+            <span className="font-medium text-stone-500 dark:text-stone-400">
+              Incluir no texto:
+            </span>
+            <label className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={includeEvents}
+                onChange={(e) => setIncludeEvents(e.target.checked)}
+                className="w-4 h-4 rounded accent-emerald-700"
+              />
+              <span>Acontecimentos</span>
+            </label>
+            <label className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={includeMedications}
+                onChange={(e) => setIncludeMedications(e.target.checked)}
+                className="w-4 h-4 rounded accent-emerald-700"
+              />
+              <span>Medicações</span>
+            </label>
+            <label className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={includeNotes}
+                onChange={(e) => setIncludeNotes(e.target.checked)}
+                className="w-4 h-4 rounded accent-emerald-700"
+              />
+              <span>Anotações do Caderno</span>
+            </label>
+            {hasCycleRecords && (
+              <label className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={includeCycle}
+                  onChange={(e) => setIncludeCycle(e.target.checked)}
+                  className="w-4 h-4 rounded accent-emerald-700"
+                />
+                <span>Ciclo menstrual</span>
+              </label>
+            )}
+          </div>
+
+          <div className="print-card rounded-xl border border-stone-200 dark:border-stone-800 p-4 bg-white dark:bg-stone-900/40">
+            <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 mb-2">
+              Gráfico longitudinal consolidado
+            </h3>
+            <LongitudinalChart
+              store={store}
+              activeDimensions={activeDimensions}
+              startDate={startDate}
+              endDate={today}
+              interactive={false}
+              compact
+            />
+          </div>
+
+          <pre className="print-card whitespace-pre-wrap font-sans text-xs sm:text-sm leading-relaxed text-stone-800 dark:text-stone-200 bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 rounded-xl p-4">
+            {summaryText}
+          </pre>
+        </div>
+
+        <div className="no-print px-6 py-4 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs">
+            {copyStatus === 'error' && (
+              <p role="alert" className="text-rose-700 dark:text-rose-300">
+                Não foi possível copiar automaticamente. Selecione o texto acima ou baixe
+                em .txt.
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5 ml-auto">
+            <button
+              type="button"
+              onClick={() =>
+                triggerFileDownload(
+                  'observatorio-resumo-consulta.txt',
+                  summaryText,
+                  'text/plain;charset=utf-8'
+                )
+              }
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+            >
+              <Download className="w-4 h-4" aria-hidden="true" />
+              <span>Baixar .txt</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+            >
+              <Printer className="w-4 h-4" aria-hidden="true" />
+              <span>Imprimir / PDF</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2 rounded-xl bg-emerald-800 text-white text-sm font-medium hover:bg-emerald-900 dark:bg-emerald-500 dark:text-stone-950 dark:hover:bg-emerald-400 transition-colors cursor-pointer"
+            >
+              {copyStatus === 'copied' ? (
+                <>
+                  <Check className="w-4 h-4" aria-hidden="true" />
+                  <span>Texto copiado</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4" aria-hidden="true" />
+                  <span>Copiar texto</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

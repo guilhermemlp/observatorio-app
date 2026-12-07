@@ -1,0 +1,6 @@
+{
+  "name": "Observatório",
+  "description": "Aplicativo pessoal local-first de autorregistro para acompanhar humor, energia, sono, cognição, comportamento, contexto e medicações ao longo do tempo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

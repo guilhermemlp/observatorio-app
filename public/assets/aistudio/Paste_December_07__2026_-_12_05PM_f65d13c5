@@ -1,0 +1,562 @@
+# Observatório
+
+Aplicativo pessoal de autorregistro para acompanhar, ao longo do tempo, humor, energia, sono, atividade mental, comportamento, contexto, medicações e outros aspectos opcionais. Foi pensado para funcionar de forma **local-first**: os registros são mantidos no navegador do próprio dispositivo, sem exigir conta ou sincronização com um servidor.
+
+> O Observatório ajuda a organizar observações pessoais e a identificar padrões descritivos. Não realiza diagnóstico, não prevê recaídas, não determina causas, não avalia a adequação de tratamentos e não recomenda iniciar, interromper ou alterar medicações.
+
+---
+
+## 1. Objetivo e princípios
+
+O aplicativo foi desenvolvido para registrar experiências sem exigir que todos os dias sejam iguais ou que todas as perguntas sejam respondidas. A pessoa escolhe o que faz sentido observar em cada data e pode aprofundar o registro quando desejar.
+
+Os princípios que orientam o projeto são:
+
+- **Registro flexível:** um registro diário pode ser parcial. Não é necessário preencher todos os blocos.
+- **Descrição, não julgamento:** as respostas descrevem experiências percebidas; não são notas de desempenho, escalas diagnósticas ou classificações de saúde.
+- **Referência individual:** comparações usam o histórico da própria pessoa, não uma média populacional nem um estado ideal.
+- **Dados ausentes são desconhecidos:** um dia sem registro não significa estabilidade, ausência de sintomas ou ausência de mudanças.
+- **Contexto sem causalidade:** acontecimentos, uso de medicações e respostas podem ser vistos em proximidade temporal, mas essa proximidade não demonstra que um elemento causou outro.
+- **Privacidade local:** os registros ficam no armazenamento do navegador e não são enviados pelo aplicativo a uma API ou banco de dados remoto.
+- **Controle da pessoa:** módulos opcionais podem ser ativados ou desativados; backups e exportações são manuais.
+
+O Observatório é uma ferramenta de apoio à observação e à organização de informações para conversas com profissionais. Não substitui avaliação, diagnóstico, acompanhamento psicológico ou médico, nem orientações de emergência.
+
+## 2. Navegação e telas
+
+A navegação principal tem cinco áreas.
+
+### Início
+
+Apresenta um resumo do acompanhamento:
+
+- acesso ao registro da data atual;
+- indicação de que o registro de hoje está salvo, quando aplicável;
+- quantidade total de dias registrados;
+- data do registro mais recente;
+- situação das referências individuais;
+- atalhos para o Caderno e para as configurações.
+
+### Registrar
+
+É o formulário principal de autorregistro. Os cartões dos cinco blocos padrão usam uma escala visual de cinco posições. A seleção fica visível no próprio cartão e os detalhes complementares podem ser abertos separadamente.
+
+O registro pode ser feito para hoje ou para uma data anterior. Ao abrir uma data que já possui registro, as respostas salvas são carregadas para revisão e edição. Há apenas um registro diário por data: salvar novamente substitui as respostas daquele dia pelo conteúdo atual do formulário.
+
+O preenchimento é parcial por desenho. É necessário responder pelo menos uma dimensão para salvar um registro diário. Os detalhes complementares não são obrigatórios.
+
+### Evolução
+
+Reúne o histórico e as leituras descritivas. Permite selecionar períodos de 7, 14 ou 28 dias, consultar cobertura dos registros, observar distribuições por dimensão, acompanhar uma dimensão em ordem cronológica e comparar observações posteriores com uma referência individual disponível.
+
+Também apresenta sequências de respostas, combinações de dimensões registradas na mesma data, acontecimentos próximos e alterações de cadastro de medicações. Os indicadores são exploratórios e não constituem critérios clínicos.
+
+### Caderno
+
+Tem duas funções independentes:
+
+- **Anotações:** texto livre com data, sem questionário obrigatório.
+- **Acontecimentos:** título, data, categoria, intensidade percebida e descrição opcional.
+
+Anotações e acontecimentos podem ser editados ou excluídos. A lista de histórico permite reabrir esses itens.
+
+### Mais
+
+Concentra as configurações e a gestão dos dados:
+
+- ativação dos módulos opcionais;
+- escolha entre tema claro e escuro;
+- exportação de backup JSON;
+- restauração de backup;
+- exportação de registros diários em CSV;
+- exportação do ciclo menstrual em CSV;
+- cadastro de medicações;
+- registro de uso;
+- histórico de alterações de nome, dose e frequência do cadastro.
+
+---
+
+## 3. Registro diário
+
+### 3.1 Blocos padrão
+
+Os cinco blocos abaixo ficam sempre disponíveis.
+
+| Bloco | O que procura registrar |
+|---|---|
+| **Humor** | Humor predominante e sua variação percebida ao longo do dia. |
+| **Energia e ativação** | Energia, disposição, agitação, inquietação e atividade. |
+| **Sono** | Qualidade percebida do sono, duração aproximada e sensação ao acordar. |
+| **Pensamentos e cognição** | Velocidade dos pensamentos, concentração, ruminação e atividade mental. |
+| **Comportamento e sociabilidade** | Interação, fala, iniciativa, quantidade de atividades e projetos. |
+
+As opções são específicas para cada dimensão. Nos blocos em que faz sentido, a escala visual apresenta cinco posições entre níveis abaixo, dentro ou acima do habitual. A opção adicional — como **“Variou bastante”** ou **“Não consegui avaliar”** — fica fora da escala, pois não representa um sexto nível ordinal.
+
+A posição central não é uma meta nem uma recomendação. Em Sono, por exemplo, as categorias descrevem a qualidade percebida, e não uma comparação direta com o habitual.
+
+### 3.2 Detalhes complementares
+
+Cada cartão pode conter perguntas adicionais. Elas aprofundam o contexto sem transformar o check-in em um formulário obrigatório.
+
+Exemplos de detalhes disponíveis:
+
+- emoções presentes e estabilidade do humor;
+- agitação, inquietação e atividade ao longo do dia;
+- duração aproximada do sono e necessidade de continuar dormindo;
+- velocidade dos pensamentos e concentração;
+- vontades percebidas, dificuldade para resistir e comportamento realizado;
+- fala, interação, iniciativa e conclusão de atividades;
+- situações relacionadas a vontades de consumir e estratégias utilizadas.
+
+Os campos complementares são independentes da resposta geral. É possível registrar apenas a posição principal, apenas alguns detalhes ou ambos.
+
+### 3.3 Datas, edição e salvamento
+
+- A data atual é selecionada por padrão.
+- Datas futuras não são aceitas pela interface.
+- Uma data anterior pode ser aberta pelo campo de data ou pela linha do tempo do histórico.
+- Ao mudar a data com respostas ainda não salvas, o aplicativo pede confirmação antes de descartá-las.
+- O botão de limpeza afeta as respostas dos blocos diários em edição; não exclui registros já salvos nem apaga os dados do ciclo menstrual.
+- O registro diário e o registro do ciclo menstrual são salvos separadamente.
+
+---
+
+## 4. Módulos opcionais
+
+Os módulos opcionais começam desativados. Podem ser ativados em **Mais → Blocos do registro**.
+
+Desativar um módulo apenas o oculta dos próximos registros. Os dados que já foram salvos permanecem no histórico e nos backups.
+
+### 4.1 Impulsividade e compulsividade
+
+Permite registrar, de forma descritiva:
+
+- vontades e impulsos percebidos;
+- capacidade de adiar, administrar ou resistir;
+- pensamentos repetitivos sobre uma ação;
+- comportamentos impulsivos ou repetitivos;
+- percepção de dificuldade ou perda de controle.
+
+O registro procura diferenciar vontade, dificuldade para resistir e comportamento efetivamente realizado. Esses aspectos não são tratados como equivalentes.
+
+### 4.2 Recuperação
+
+Permite registrar aspectos relacionados à vontade de consumir substâncias, quando a pessoa deseja acompanhar esse tema:
+
+- ausência de vontade ou pensamentos passageiros;
+- intensidade percebida da vontade;
+- capacidade de administrar a situação;
+- contextos associados, como estresse, conflito, solidão, pessoas, lugares, emoções ou busca de alívio;
+- estratégias utilizadas, como conversar com alguém, participar de grupo, mudar de ambiente, fazer uma pausa ou procurar apoio.
+
+O módulo não calcula risco de recaída e não interpreta automaticamente pensamentos ou vontades como recaída.
+
+### 4.3 Ciclo menstrual
+
+É um módulo independente e opcional. Seus registros são salvos separadamente do check-in diário e podem ser preenchidos parcialmente.
+
+Os grupos de campos incluem:
+
+- **Início do ciclo:** data de início da menstruação, quando conhecida.
+- **Fase do ciclo:** fase percebida pela própria pessoa, se desejar informar.
+- **Sangramento:** data de término, intensidade, padrão do fluxo, cor, odor, escapes e coágulos.
+- **Dor e sintomas:** tipos e intensidade de dor, impacto na rotina e sintomas antes, durante e depois da menstruação.
+- **Corpo e bem-estar:** humor, sono, peso ou variação percebida, hábito intestinal, sintomas gastrointestinais, pele e cabelo.
+- **Atividade física:** modalidade, duração, intensidade, desempenho e recuperação.
+- **Sexualidade e contexto:** libido, atividade sexual opcional, contraceptivos, hormônios, medicações e observações.
+- **Outras observações:** campo livre.
+
+O resumo do ciclo calcula, quando existem datas suficientes, intervalos entre inícios informados e duração do sangramento informado. São cálculos descritivos; valores ausentes não são estimados. O aplicativo não infere a fase biológica do ciclo nem atribui sintomas automaticamente a uma fase.
+
+Os dados desse módulo podem conter informações íntimas e sensíveis. Permanecem no armazenamento local, mas são incluídos no backup JSON e na exportação CSV específica do ciclo.
+
+---
+
+## 5. Como a área Evolução funciona
+
+A área Evolução foi desenhada para mostrar o que foi efetivamente registrado e deixar visíveis as limitações da amostra.
+
+### 5.1 Períodos e cobertura
+
+Os filtros de 7, 14 e 28 dias consideram o período até a data atual. A cobertura apresenta, entre outros dados:
+
+- dias com algum registro;
+- dias sem registro;
+- dias em que os cinco blocos padrão foram preenchidos;
+- quantidade e percentual de respostas por dimensão.
+
+A distribuição de uma dimensão considera somente os dias em que aquela dimensão recebeu resposta. Dias sem resposta não entram no denominador.
+
+### 5.2 Referências individuais
+
+Cada dimensão constrói sua referência de forma independente. O cálculo procura uma janela de 28 dias com pelo menos 14 observações válidas daquela dimensão. Se uma janela não tiver observações suficientes, a busca continua a partir de datas posteriores.
+
+Uma referência:
+
+- descreve a distribuição das respostas observadas naquela janela;
+- não representa um estado ideal, saudável ou desejável;
+- não é uma meta de comportamento;
+- não é atualizada automaticamente depois de fixada.
+
+Enquanto não for fixada, a referência é calculada a partir dos registros atuais e pode mudar quando dados são incluídos ou editados. Quando a pessoa escolhe **Fixar esta referência**, o aplicativo salva uma versão. Uma recalibração cria uma nova versão e preserva as anteriores. Registros retroativos não reescrevem uma versão já fixada.
+
+### 5.3 Comparação com o período posterior
+
+Quando há referência disponível e pelo menos cinco respostas posteriores consideradas na janela selecionada, a tela pode comparar as distribuições da referência e do período posterior.
+
+A comparação apresenta frequências relativas e diferenças em pontos percentuais. Ela não classifica respostas como boas ou ruins e não indica, por si só, melhora, piora ou mudança clinicamente relevante.
+
+A cobertura do trecho posterior e os intervalos entre respostas são apresentados para ajudar a avaliar a qualidade da amostra.
+
+### 5.4 Acompanhamento de mudanças na distribuição
+
+A tela pode sugerir uma revisão da referência quando duas janelas consecutivas de 28 dias apresentam, cada uma, pelo menos oito respostas válidas, uma resposta predominante diferente da referência e diferença suficiente entre as distribuições.
+
+Esse é um **critério exploratório de apresentação**, não um limite clínico, diagnóstico ou previsão. Uma janela com poucos registros ou empate na resposta predominante não é usada para completar artificialmente uma sequência.
+
+A referência original permanece preservada. A sugestão serve apenas como convite para revisar registros e contexto.
+
+### 5.5 Repetições e sequências
+
+As sequências agrupam respostas iguais em observações sucessivas registradas. Para destacar uma repetição sustentada na interface, são exigidas pelo menos três observações iguais distribuídas por quatro dias ou mais, sem intervalo superior a sete dias entre observações.
+
+Isso não significa que houve resposta igual em todos os dias do intervalo. Dias sem registro continuam desconhecidos e não são tratados como continuidade.
+
+### 5.6 Visão conjunta e acontecimentos próximos
+
+A visão conjunta pode apresentar:
+
+- dimensões respondidas na mesma data;
+- combinações exatas de duas respostas que aparecem em pelo menos três datas distintas;
+- acontecimentos registrados no mesmo dia ou em até um dia antes/depois;
+- alterações de cadastro de medicação registradas na mesma data.
+
+A tela mostra proximidade temporal, não correlação nem causalidade. Uma alteração no cadastro não comprova que a medicação foi iniciada, interrompida ou efetivamente utilizada naquela data.
+
+---
+
+## 6. Caderno: anotações e acontecimentos
+
+### Anotações
+
+As anotações são textos livres, associados a uma data. Podem ser usadas para registrar contexto, lembranças, percepções ou qualquer informação que a pessoa queira preservar sem responder ao check-in.
+
+É possível criar, editar e excluir anotações.
+
+### Acontecimentos
+
+Acontecimentos registram fatos contextualizados por data. O formulário contém:
+
+- título obrigatório;
+- categoria;
+- intensidade percebida, que pode ficar como não avaliada;
+- descrição opcional.
+
+As categorias disponíveis incluem trabalho, relacionamento, família, saúde, rotina, conflito, conquista, estresse, recuperação e outro.
+
+A data do acontecimento pode ser anterior à data atual. A lista de histórico permite editar ou excluir itens.
+
+---
+
+## 7. Medicações
+
+O cadastro de medicações é informativo e não substitui uma prescrição.
+
+Cada cadastro pode conter:
+
+- nome;
+- dose;
+- horário ou frequência;
+- data de início e, se houver, término;
+- observações.
+
+O cadastro pode ser editado ou arquivado. Arquivar não apaga os registros de uso associados; o cadastro pode ser reativado.
+
+### Registro de uso
+
+É possível registrar uma ocorrência de uso para uma medicação cadastrada, com data, situação, horário opcional e observação. As situações disponíveis são:
+
+- Conforme prescrito;
+- Atraso;
+- Esquecimento;
+- Não tomei;
+- Não se aplica.
+
+Os registros podem ser editados e excluídos. O aplicativo não envia lembretes, não confere a prescrição e não recomenda ajustes.
+
+### Histórico de alterações
+
+Quando nome, dose ou frequência de um cadastro existente são alterados, o aplicativo registra os valores anteriores e os novos valores. Esse histórico documenta uma alteração no cadastro; não comprova que houve uma mudança efetiva no tratamento ou no uso.
+
+---
+
+## 8. Privacidade, armazenamento e funcionamento offline
+
+### 8.1 Armazenamento local
+
+Os dados do diário são persistidos no navegador usando **IndexedDB**. O banco local utilizado pelo aplicativo chama-se `observatorio-local`.
+
+O projeto também mantém compatibilidade com dados legados em `localStorage`: quando não encontra um banco IndexedDB inicializado, tenta carregar os dados antigos e migrá-los para o armazenamento principal. Depois de uma gravação confirmada no IndexedDB, mantém também um espelho local para compatibilidade.
+
+As preferências de interface — como tema e módulos opcionais ativos — ficam separadas do diário em `localStorage` e não fazem parte do backup JSON.
+
+### 8.2 O que “local-first” significa
+
+- Não há criação de conta.
+- Não há sincronização automática entre dispositivos.
+- O aplicativo não envia os registros pessoais para o serviço de hospedagem.
+- Cada navegador, perfil e endereço de publicação possui seu próprio armazenamento.
+- Os dados do endereço do Render não aparecem automaticamente em outro domínio, navegador ou dispositivo.
+
+O Render entrega os arquivos estáticos da aplicação. O armazenamento do diário é feito no navegador da pessoa, não em um banco remoto do serviço.
+
+### 8.3 Limites de privacidade
+
+Armazenamento local não significa armazenamento criptografado. O aplicativo não oferece uma camada própria de senha ou criptografia para os registros. Alguém com acesso ao dispositivo e ao mesmo perfil do navegador pode conseguir acessar os dados.
+
+Backups JSON e planilhas CSV também são arquivos legíveis e podem conter informações pessoais ou sensíveis. Proteja o dispositivo e guarde os arquivos exportados em local seguro.
+
+Limpar os dados do site, o armazenamento do navegador ou o perfil do navegador pode apagar os registros. Navegação privada/anônima, políticas de limpeza automática e falta de espaço também podem afetar a persistência. **Faça backups regulares.**
+
+### 8.4 Aplicativo instalável e uso offline
+
+O projeto inclui um manifesto PWA e um service worker. Depois de carregar a aplicação e armazenar os recursos necessários, o navegador pode abrir a interface usando os arquivos em cache quando estiver sem conexão.
+
+O cache contém arquivos da aplicação, como HTML, manifesto e recursos estáticos. Ele não é o banco de dados do diário: os registros continuam no IndexedDB.
+
+A disponibilidade offline depende do navegador, do estado do cache e de a aplicação já ter sido carregada com sucesso. O cache não substitui backup.
+
+---
+
+## 9. Backup e exportação
+
+As operações são manuais e ficam em **Mais → Privacidade e seus dados**.
+
+### 9.1 Backup JSON
+
+A opção **Exportar meus dados** gera um arquivo `observatorio-backup.json` com:
+
+- registros diários e respostas complementares;
+- anotações;
+- acontecimentos;
+- cadastros de medicações;
+- registros de uso;
+- histórico de alterações de medicação;
+- versões fixadas de referências individuais;
+- registros do ciclo menstrual.
+
+O arquivo usa o formato `observatorio-backup`, versão `1`, e inclui a data/hora da exportação.
+
+### 9.2 Restaurar backup
+
+A restauração:
+
+1. lê o arquivo JSON escolhido;
+2. verifica o identificador e a versão do formato;
+3. valida a estrutura, datas, respostas, identificadores e relações entre os registros;
+4. apresenta um resumo do conteúdo encontrado;
+5. solicita confirmação antes de substituir os dados atuais.
+
+**A restauração substitui o conjunto de dados atual; não mescla registros.** Antes de restaurar, exporte um backup do estado atual caso queira preservá-lo.
+
+Preferências de interface, como tema e módulos ativos, não são incluídas no backup.
+
+### 9.3 Exportação CSV
+
+Há dois arquivos independentes:
+
+| Exportação | Conteúdo |
+|---|---|
+| **Registros diários** | Datas, respostas das dimensões e detalhes complementares. |
+| **Ciclo menstrual** | Datas, início do ciclo e campos preenchidos no módulo menstrual. |
+
+Os CSVs usam ponto e vírgula como separador e codificação UTF-8 com BOM para facilitar a abertura em planilhas. Os dados textuais são escapados e recebem proteção contra interpretação de conteúdo como fórmula de planilha.
+
+A exportação CSV diária não inclui anotações, acontecimentos ou dados de medicações. A exportação do ciclo inclui somente os registros do módulo menstrual. Para guardar o conjunto completo, use o backup JSON.
+
+---
+
+## 10. Tecnologias e estrutura do projeto
+
+### Stack
+
+- **React 19** para a interface.
+- **TypeScript 5** com verificação estrita de tipos.
+- **Vite 7** para desenvolvimento e build.
+- **Vitest 3** para testes automatizados.
+- **IndexedDB** para persistência local principal.
+- **Service Worker e Web App Manifest** para recursos PWA.
+- CSS próprio para layout, temas e comportamento responsivo.
+
+### Organização dos arquivos
+
+```text
+.
+├── .github/
+│   └── workflows/
+│       ├── deploy.yml
+│       └── validate.yml
+├── public/
+│   ├── manifest.webmanifest
+│   ├── sw.js
+│   ├── favicon.svg
+│   └── icons...
+├── src/
+│   ├── components/
+│   │   ├── BrandMark.tsx
+│   │   ├── Icon.tsx
+│   │   └── PointScale.tsx
+│   ├── domain/
+│   │   ├── cycle.ts
+│   │   ├── dimensions.ts
+│   │   ├── reference.ts
+│   │   ├── types.ts
+│   │   ├── validation.ts
+│   │   └── *.test.ts
+│   ├── hooks/
+│   │   ├── useLocalStore.ts
+│   │   └── usePreferences.ts
+│   ├── lib/
+│   │   ├── date.ts
+│   │   ├── exports.ts
+│   │   └── *.test.ts
+│   ├── storage/
+│   │   └── database.ts
+│   ├── App.tsx
+│   ├── main.tsx
+│   ├── index.css
+│   └── ux.css
+├── index.html
+├── package.json
+├── package-lock.json
+├── tsconfig.json
+└── vite.config.ts
+```
+
+Responsabilidades principais:
+
+- `src/App.tsx`: composição das telas, navegação e fluxos de interação.
+- `src/components/PointScale.tsx`: escala visual de cinco posições usada nos blocos padrão.
+- `src/domain/dimensions.ts`: dimensões, opções e perguntas complementares.
+- `src/domain/cycle.ts`: grupos de campos do módulo menstrual.
+- `src/domain/reference.ts`: cálculo de referências, comparação exploratória e sequências.
+- `src/domain/validation.ts`: validação dos dados e dos arquivos de backup.
+- `src/storage/database.ts`: abertura, leitura e gravação no IndexedDB, além da compatibilidade com o armazenamento legado.
+- `src/hooks/useLocalStore.ts`: carregamento do diário e fila de gravações para evitar sobreposição de escritas.
+- `src/hooks/usePreferences.ts`: tema e módulos opcionais.
+- `src/lib/exports.ts`: geração de backup JSON e arquivos CSV.
+
+---
+
+## 11. Executar localmente
+
+### Requisitos
+
+- Node.js **22** (versão usada no workflow de validação).
+- npm.
+- Git.
+
+### Instalação
+
+Clone o repositório e instale as dependências:
+
+```bash
+git clone https://github.com/guilhermemlp/observatorio.git
+cd observatorio
+npm ci
+```
+
+Inicie o servidor de desenvolvimento:
+
+```bash
+npm run dev
+```
+
+O Vite exibirá no terminal o endereço local para abrir no navegador.
+
+### Scripts disponíveis
+
+| Comando | Finalidade |
+|---|---|
+| `npm run dev` | Inicia o servidor de desenvolvimento do Vite. |
+| `npm run typecheck` | Executa a verificação de tipos TypeScript sem emitir arquivos. |
+| `npm test` | Executa os testes automatizados com Vitest. |
+| `npm run build` | Verifica os tipos e gera a versão de produção em `dist/`. |
+| `npm run preview` | Serve localmente o build de produção para conferência. |
+
+Antes de enviar alterações, execute:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+---
+
+## 12. Testes e integração contínua
+
+O workflow `.github/workflows/validate.yml` executa a validação em pull requests direcionados à `main` e em pushes para `main` ou branches `feature/**`.
+
+O job usa Node.js 22 e executa, nesta ordem:
+
+1. `npm ci`;
+2. `npm run typecheck`;
+3. `npm test`;
+4. `npm run build`.
+
+Os testes existentes cobrem regras de referência individual, validação da estrutura dos dados e geração de exportações. Mudanças em regras de domínio, backup ou persistência devem incluir testes correspondentes.
+
+---
+
+## 13. Publicação
+
+### Render — ambiente principal
+
+A publicação utilizada pelo projeto é um **Render Static Site** conectado ao repositório `guilhermemlp/observatorio`, branch `main`.
+
+- **URL:** [https://observatorio-app.onrender.com](https://observatorio-app.onrender.com)
+- **Comando de build configurado:** `npm install && npm run build`
+- **Diretório publicado:** `dist`
+- **Deploy automático:** habilitado para novos commits na branch `main`.
+
+O Render hospeda os arquivos estáticos. Os dados pessoais registrados no aplicativo não são gravados no serviço.
+
+### GitHub Pages — workflow alternativo
+
+O repositório também contém `.github/workflows/deploy.yml`, que prepara um build e tenta publicá-lo no GitHub Pages. Esse fluxo depende de o recurso Pages estar habilitado e de as permissões/configurações do repositório permitirem a publicação.
+
+O GitHub Pages não é o destino principal utilizado atualmente. A existência do workflow não significa que a publicação no Pages esteja ativa ou operacional. Para o ambiente publicado e mantido pelo projeto, utilize o endereço do Render informado acima.
+
+O Vite usa caminhos relativos (`base: './'`) para permitir build em domínio próprio ou em subdiretórios.
+
+---
+
+## 14. Cuidados ao contribuir
+
+Ao alterar o aplicativo, preserve especialmente:
+
+1. **Dados existentes:** mantenha compatibilidade com backups já exportados e com os registros locais. Mudanças de estrutura precisam de validação e migração cuidadosas.
+2. **Privacidade:** não introduza envio de dados pessoais para serviços externos, telemetria ou sincronização sem uma decisão explícita de produto e comunicação clara.
+3. **Registros parciais:** não torne obrigatórios todos os blocos ou detalhes.
+4. **Dados ausentes:** não preencha lacunas como se fossem respostas, estabilidade ou ausência de sintomas.
+5. **Referências:** não transforme categorias descritivas em pontuação clínica nem atualize referências fixadas silenciosamente.
+6. **Contexto:** não apresente associação temporal como causalidade.
+7. **Acessibilidade e mobile:** mantenha alvos de toque confortáveis, rótulos claros, foco visível e layouts que não excedam a largura da tela.
+8. **Módulos opcionais:** desativar um módulo deve ocultar a entrada futura, não apagar registros antigos.
+9. **Backup:** alterações no modelo de dados devem ser refletidas na validação, exportação e restauração.
+10. **Transparência:** documente limitações e não prometa funcionalidades que ainda não estejam implementadas.
+
+## 15. Limites conhecidos (pode melhorar se conseguir)
+
+- Não há conta, autenticação ou sincronização entre dispositivos.
+- Não há armazenamento remoto dos registros nem backup automático.
+- Os dados locais não são criptografados pelo aplicativo.
+- O conteúdo do backup JSON e dos CSVs pode ser lido por quem tiver acesso aos arquivos.
+- A disponibilidade offline depende do cache e do suporte do navegador.
+- O aplicativo não faz diagnóstico, avaliação de risco, previsão de recaída, recomendação terapêutica ou interpretação causal.
+- Os indicadores da área Evolução são descrições exploratórias dos dados registrados e dependem da quantidade, continuidade e qualidade das observações.
+
+---
+
+**Observatório** — acompanhar sem transformar cada variação em uma conclusão.
