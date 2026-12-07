@@ -13,6 +13,7 @@ const LEGACY_LOCALSTORAGE_KEYS = [
 ];
 const MIRROR_STORAGE_KEY = 'observatorio:store:v1';
 const RECOVERY_STORAGE_PREFIX = 'observatorio:recovery:v1:';
+const FALLBACK_ACTIVE_KEY = 'observatorio:storage:fallback-active:v1';
 
 export interface StorageLoadResult {
   store: ObservatorioStore;
@@ -127,6 +128,34 @@ function writeLocalStorageMirror(store: ObservatorioStore): void {
   localStorage.setItem(MIRROR_STORAGE_KEY, JSON.stringify(store));
 }
 
+function markFallbackAsAuthoritative(): void {
+  if (typeof localStorage === 'undefined') {
+    throw new Error('Não foi possível marcar a cópia alternativa como fonte principal.');
+  }
+  localStorage.setItem(FALLBACK_ACTIVE_KEY, 'true');
+}
+
+function clearFallbackMarker(): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(FALLBACK_ACTIVE_KEY);
+    }
+  } catch {
+    // IndexedDB remains the primary store; the mirror is only a secondary copy.
+  }
+}
+
+function isFallbackAuthoritative(): boolean {
+  try {
+    return (
+      typeof localStorage !== 'undefined' &&
+      localStorage.getItem(FALLBACK_ACTIVE_KEY) === 'true'
+    );
+  } catch {
+    return false;
+  }
+}
+
 function quarantineInvalidRecord(raw: unknown): void {
   if (typeof localStorage === 'undefined') {
     throw new Error('Não foi possível preservar uma cópia de segurança dos dados inválidos.');
@@ -182,6 +211,26 @@ export async function loadObservatorioStore(): Promise<StorageLoadResult> {
       );
     }
 
+    if (isFallbackAuthoritative()) {
+      const fallback = readLegacyLocalStorage();
+      if (!fallback) {
+        throw new Error(
+          'O navegador marcou a cópia alternativa como a versão mais recente, mas ela não pôde ser validada. Os dados não foram substituídos.'
+        );
+      }
+      try {
+        await writeToIDB(db, fallback.store);
+        clearFallbackMarker();
+        return { store: fallback.store };
+      } catch {
+        return {
+          store: fallback.store,
+          warning:
+            'A cópia alternativa contém a versão mais recente dos registros. O banco principal ainda não aceitou a migração; faça um backup JSON.',
+        };
+      }
+    }
+
     if (existing !== undefined && existing !== null) {
       try {
         return { store: sanitizeStoreForLoad(existing) };
@@ -191,6 +240,7 @@ export async function loadObservatorioStore(): Promise<StorageLoadResult> {
 
         // Preserve the exact invalid IndexedDB payload before allowing later writes.
         quarantineInvalidRecord(existing);
+        markFallbackAsAuthoritative();
         return {
           store: fallback.store,
           warning:
@@ -203,6 +253,7 @@ export async function loadObservatorioStore(): Promise<StorageLoadResult> {
     if (migrated) {
       try {
         await writeToIDB(db, migrated.store);
+        clearFallbackMarker();
         return { store: migrated.store };
       } catch {
         return {
@@ -227,6 +278,7 @@ export async function saveObservatorioStore(
   try {
     db = await openDatabase();
     await writeToIDB(db, store);
+    clearFallbackMarker();
 
     try {
       writeLocalStorageMirror(store);
@@ -241,6 +293,7 @@ export async function saveObservatorioStore(
   } catch (idbError) {
     try {
       writeLocalStorageMirror(store);
+      markFallbackAsAuthoritative();
       return {
         backend: 'localstorage',
         warning:
