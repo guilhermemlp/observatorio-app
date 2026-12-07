@@ -284,6 +284,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
       return;
     }
     setRestoreValidation(null);
+    setRestoreError(null);
     setRestoreFeedback('Backup restaurado com sucesso. Os dados atuais foram substituídos.');
   };
 
@@ -295,6 +296,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
       return;
     }
     setConfirmDemoOpen(false);
+    setRestoreError(null);
     setRestoreFeedback(
       'Conjunto ilustrativo de 35 dias carregado. Você já pode explorar a área Evolução ou limpar tudo a qualquer momento.'
     );
@@ -307,6 +309,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
       return;
     }
     setConfirmResetOpen(false);
+    setRestoreError(null);
     setRestoreFeedback('Todos os registros locais foram removidos deste navegador.');
   };
 
