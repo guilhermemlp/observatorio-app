@@ -148,6 +148,9 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
               EVENT_CATEGORY_LABELS[ev.category]
             }${ev.intensity ? `, intensidade ${ev.intensity}/5` : ''})`
           );
+          if (ev.description?.trim()) {
+            lines.push(`  ${ev.description.trim()}`);
+          }
         }
       }
     }
