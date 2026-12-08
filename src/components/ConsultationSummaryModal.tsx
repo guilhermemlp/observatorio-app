@@ -52,7 +52,6 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
       setSensitiveOptionsConfirmed(false);
       setIncludeNotebook(false);
       setIncludeMedications(false);
-      
       setIncludeCycle(false);
     }
   }, [open, discreetMode]);
@@ -259,7 +258,6 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
     today,
     shouldIncludeNotebook,
     shouldIncludeMedications,
-    shouldIncludeNotebook,
     shouldIncludeCycle,
     hasCycleRecords,
   ]);
