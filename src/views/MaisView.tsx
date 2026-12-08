@@ -1209,6 +1209,22 @@ export const MaisView: React.FC<MaisViewProps> = ({
               CSVs também são legíveis por quem acessar os arquivos — guarde-os em local
               seguro e não compartilhe backups com outras pessoas.
             </p>
+            <div className="mt-4 rounded-xl bg-stone-50 dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-800 p-4">
+              <h3 className="text-sm font-semibold text-stone-800 dark:text-stone-100">
+                Conexões externas
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
+                Para exibir a tipografia, o aplicativo solicita fontes ao Google Fonts.
+                Também carrega o Cloudflare Web Analytics para métricas de acesso ao site.
+                Esses serviços podem receber informações técnicas da conexão e da navegação,
+                como endereço IP, navegador e páginas acessadas, conforme suas próprias
+                políticas de privacidade. Na revisão do código de armazenamento, não
+                identificamos envio dos registros pessoais (respostas, anotações,
+                acontecimentos ou medicações) a esses serviços. Isso não significa que o
+                aplicativo seja totalmente offline ou que a conexão externa não revele
+                informações técnicas.
+              </p>
+            </div>
           </div>
 
           <div className="text-xs font-mono-tabular text-stone-500 dark:text-stone-400 shrink-0">
