@@ -227,10 +227,22 @@ export const LongitudinalChart: React.FC<LongitudinalChartProps> = ({
                 key={dimId}
                 className="inline-flex items-center gap-1.5 text-xs text-stone-700 dark:text-stone-300 mr-3"
               >
-                <span
-                  className="print-color-swatch inline-block w-3 h-0.5 rounded"
-                  style={{ backgroundColor: style.stroke, "--print-swatch-color": style.stroke } as React.CSSProperties}
-                />
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 8"
+                  className="w-6 h-2 shrink-0 overflow-visible"
+                >
+                  <line
+                    x1="1"
+                    y1="4"
+                    x2="23"
+                    y2="4"
+                    stroke={style.stroke}
+                    strokeWidth="3"
+                    strokeDasharray={style.dash}
+                    strokeLinecap="round"
+                  />
+                </svg>
                 <span>{title}</span>
               </span>
             );
@@ -247,10 +259,22 @@ export const LongitudinalChart: React.FC<LongitudinalChartProps> = ({
                   : 'border-stone-300 dark:border-stone-700 bg-stone-50/80 dark:bg-stone-900/50 text-stone-800 dark:text-stone-100'
               }`}
             >
-              <span
-                className="print-color-swatch inline-block w-3.5 h-1 rounded-full shrink-0"
-                style={{ backgroundColor: style.stroke, "--print-swatch-color": style.stroke } as React.CSSProperties}
-              />
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 8"
+                className="w-6 h-2 shrink-0 overflow-visible"
+              >
+                <line
+                  x1="1"
+                  y1="4"
+                  x2="23"
+                  y2="4"
+                  stroke={style.stroke}
+                  strokeWidth="3"
+                  strokeDasharray={style.dash}
+                  strokeLinecap="round"
+                />
+              </svg>
               <span>{title}</span>
             </button>
           );
