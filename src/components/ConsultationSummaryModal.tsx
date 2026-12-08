@@ -38,9 +38,8 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
   discreetMode = false,
 }) => {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
-  const [includeEvents, setIncludeEvents] = useState(true);
+  const [includeNotebook, setIncludeNotebook] = useState(true);
   const [includeMedications, setIncludeMedications] = useState(true);
-  const [includeNotes, setIncludeNotes] = useState(false);
   const [includeCycle, setIncludeCycle] = useState(false);
   const [sensitiveOptionsConfirmed, setSensitiveOptionsConfirmed] = useState(false);
 
@@ -51,24 +50,23 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
     }
     if (discreetMode) {
       setSensitiveOptionsConfirmed(false);
-      setIncludeEvents(false);
+      setIncludeNotebook(false);
       setIncludeMedications(false);
-      setIncludeNotes(false);
+      
       setIncludeCycle(false);
     }
   }, [open, discreetMode]);
 
   const sensitiveOptionsVisible = !discreetMode || sensitiveOptionsConfirmed;
-  const shouldIncludeEvents = sensitiveOptionsVisible && includeEvents;
+  const shouldIncludeNotebook = sensitiveOptionsVisible && includeNotebook;
   const shouldIncludeMedications = sensitiveOptionsVisible && includeMedications;
-  const shouldIncludeNotes = sensitiveOptionsVisible && includeNotes;
   const shouldIncludeCycle = sensitiveOptionsVisible && includeCycle;
 
   const confirmSensitiveOptions = () => {
     if (discreetMode && !sensitiveOptionsConfirmed) {
-      setIncludeEvents(false);
+      setIncludeNotebook(false);
       setIncludeMedications(false);
-      setIncludeNotes(false);
+      
       setIncludeCycle(false);
       setSensitiveOptionsConfirmed(true);
     }
@@ -136,7 +134,7 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
       );
     }
 
-    if (shouldIncludeEvents) {
+    if (shouldIncludeNotebook) {
       const periodEvents = store.events
         .filter((e) => e.date >= coverage.startDate && e.date <= coverage.endDate)
         .sort((a, b) => a.date.localeCompare(b.date));
@@ -200,7 +198,7 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
       }
     }
 
-    if (shouldIncludeNotes) {
+    if (shouldIncludeNotebook) {
       const periodNotes = store.notes
         .filter((n) => n.date >= coverage.startDate && n.date <= coverage.endDate)
         .sort((a, b) => a.date.localeCompare(b.date));
@@ -259,9 +257,9 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
     activeDimensions,
     periodDays,
     today,
-    shouldIncludeEvents,
+    shouldIncludeNotebook,
     shouldIncludeMedications,
-    shouldIncludeNotes,
+    shouldIncludeNotebook,
     shouldIncludeCycle,
     hasCycleRecords,
   ]);
@@ -354,14 +352,14 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
             <label className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer">
               <input
                 type="checkbox"
-                checked={shouldIncludeEvents}
+                checked={shouldIncludeNotebook}
                 onChange={(e) => {
                   confirmSensitiveOptions();
-                  setIncludeEvents(e.target.checked);
+                  setIncludeNotebook(e.target.checked);
                 }}
                 className="w-4 h-4 rounded accent-emerald-700"
               />
-              <span>Acontecimentos</span>
+              <span>Caderno (anotações e acontecimentos)</span>
             </label>
             <label className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer">
               <input
@@ -374,18 +372,6 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
                 className="w-4 h-4 rounded accent-emerald-700"
               />
               <span>Medicações</span>
-            </label>
-            <label className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={shouldIncludeNotes}
-                onChange={(e) => {
-                  confirmSensitiveOptions();
-                  setIncludeNotes(e.target.checked);
-                }}
-                className="w-4 h-4 rounded accent-emerald-700"
-              />
-              <span>Anotações do Caderno</span>
             </label>
             {hasCycleRecords && (
               <label className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer">
