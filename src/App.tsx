@@ -124,7 +124,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F5F0] text-stone-900 dark:bg-[#111210] dark:text-stone-100">
+    <div className="min-h-dvh flex flex-col bg-[#F7F5F0] text-stone-900 dark:bg-[#111210] dark:text-stone-100">
       {/* Desktop & Mobile Top Bar (non-fixed on mobile to obey <=15% sticky cap) */}
       <header className="border-b border-stone-200/80 dark:border-stone-800/80 bg-[#FBF9F5]/90 dark:bg-[#1A1B18]/90 backdrop-blur-md md:sticky md:top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
@@ -317,7 +317,7 @@ export default function App() {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Navegação móvel"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#FBF9F5]/95 dark:bg-[#1A1B18]/95 backdrop-blur-md border-t border-stone-200 dark:border-stone-800 grid grid-cols-5 items-center"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] bg-[#FBF9F5]/95 dark:bg-[#1A1B18]/95 backdrop-blur-md border-t border-stone-200 dark:border-stone-800 grid grid-cols-5 items-center"
       >
         {NAV_ITEMS.map((item) => {
           const active = activeSection === item.id;
