@@ -1367,7 +1367,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
                 restoreValidation.summary.pinnedReferencesCount
               } versões de referência e ${
                 restoreValidation.summary.cycleEntriesCount
-              } registros de ciclo. A restauração substitui o conjunto atual e não mescla registros.`
+              } registros de ciclo. A restauração substitui o conjunto atual e não mescla registros. Antes da substituição, será solicitado o download de uma cópia dos dados atuais.`
             : ''
         }
         confirmLabel={hasAnyUserData(store) ? 'Baixar cópia e substituir' : 'Confirmar e substituir'}
@@ -1380,7 +1380,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
       <ConfirmDialog
         open={confirmDemoOpen}
         title="Substituir registros atuais por dados ilustrativos?"
-        description="Carregar os 35 dias de demonstração substituirá seus dados atuais neste navegador. Exporte um backup JSON antes, se quiser preservar seus registros reais."
+        description="Carregar os 35 dias de demonstração substituirá seus dados atuais neste navegador. Antes disso, o Observatório solicitará ao navegador o download de uma cópia JSON dos registros atuais."
         confirmLabel="Carregar demonstração"
         cancelLabel="Cancelar"
         destructive
@@ -1391,7 +1391,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
       <ConfirmDialog
         open={confirmResetOpen}
         title="Apagar todos os dados locais?"
-        description="Esta ação apaga permanentemente todos os registros diários, anotações, acontecimentos, medicações, referências e registros do ciclo menstrual armazenados neste navegador. Recomendamos exportar um backup JSON antes."
+        description="Esta ação apaga permanentemente todos os registros deste navegador. Antes da limpeza, o Observatório solicitará ao navegador o download de uma cópia JSON dos registros atuais."
         confirmLabel="Apagar tudo"
         cancelLabel="Cancelar"
         destructive
