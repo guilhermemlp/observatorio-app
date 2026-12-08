@@ -27,8 +27,35 @@
   }
 
   html {
+    min-height: 100%;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background: #F7F5F0;
+  }
+
+  html.dark {
+    background: #111210;
+    color-scheme: dark;
+  }
+
+  html:not(.dark) {
+    color-scheme: light;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    background: #F7F5F0;
+  }
+
+  .dark body {
+    background: #111210;
+  }
+
+  #root {
+    min-height: 100vh;
+    min-height: 100dvh;
   }
 
   h1, h2, h3, .font-display {
