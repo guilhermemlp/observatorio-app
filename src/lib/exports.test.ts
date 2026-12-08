@@ -1,8 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { createEmptyStore } from '../domain/validation';
-import { buildCycleCsv, buildDailyEntriesCsv, sanitizeCsvCell } from './exports';
+import { buildBackupJson, buildCycleCsv, buildDailyEntriesCsv, sanitizeCsvCell } from './exports';
 
 describe('exports & CSV safety', () => {
+  it('creates a complete versioned JSON backup without changing the source store', () => {
+    const store = createEmptyStore();
+    store.notes.push({
+      id: 'note_1',
+      date: '2026-12-05',
+      content: 'Registro de teste',
+      createdAt: '2026-12-05T20:00:00.000Z',
+      updatedAt: '2026-12-05T20:00:00.000Z',
+    });
+
+    const backup = JSON.parse(buildBackupJson(store));
+
+    expect(backup.format).toBe('observatorio-backup');
+    expect(backup.version).toBe(1);
+    expect(typeof backup.exportedAt).toBe('string');
+    expect(backup.data).toEqual(store);
+    expect(store.notes).toHaveLength(1);
+  });
+
   it('neutralizes spreadsheet formula prefixes', () => {
     expect(sanitizeCsvCell('=SUM(A1:A2)')).toBe('"\'=SUM(A1:A2)"');
     expect(sanitizeCsvCell('+cmd|calc')).toBe('"\'+cmd|calc"');
