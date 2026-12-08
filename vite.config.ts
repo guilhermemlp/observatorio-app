@@ -20,8 +20,8 @@ export default defineConfig(() => {
           short_name: 'Observatório',
           description:
             'Aplicativo pessoal local-first de autorregistro para acompanhar humor, energia, sono, cognição, comportamento, contexto e medicações ao longo do tempo.',
-          theme_color: '#F7F5F0',
-          background_color: '#F7F5F0',
+          theme_color: '#111210',
+          background_color: '#111210',
           display: 'standalone',
           start_url: '/',
           scope: '/',
