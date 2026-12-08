@@ -1170,12 +1170,15 @@ export const MaisView: React.FC<MaisViewProps> = ({
               Privacidade e seus dados
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
-              Seus registros ficam apenas neste dispositivo e neste perfil de navegador
-              (IndexedDB <code className="font-mono text-xs">observatorio-local</code>). O
-              armazenamento local não é criptografado pelo aplicativo e limpar os dados do
-              navegador pode apagá-los. Backups JSON e CSVs também são legíveis por quem
-              acessar os arquivos — faça backups manuais regulares e guarde-os em local
-              seguro.
+              Seus registros ficam neste perfil de navegador, no armazenamento local
+              (IndexedDB <code className="font-mono text-xs">observatorio-humor-local-v2</code>
+              e uma cópia alternativa no armazenamento do navegador). Não há contas nem
+              separação de dados por pessoa: quem usar este mesmo perfil do navegador poderá
+              acessar a mesma base. Em outro dispositivo ou perfil de navegador, os registros
+              ficam separados e não são sincronizados. O armazenamento local não é
+              criptografado pelo aplicativo e limpar os dados do navegador pode apagá-los.
+              Backups JSON e CSVs também são legíveis por quem acessar os arquivos — faça
+              backups manuais regulares e guarde-os em local seguro.
             </p>
           </div>
 
