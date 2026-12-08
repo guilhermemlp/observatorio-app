@@ -24,7 +24,7 @@ import { MaisView } from './views/MaisView';
 import { RegistrarView } from './views/RegistrarView';
 
 const getSectionFromHash = (): NavSection => {
-  const section = window.location.hash.replace(/^#\\/?/, '') as NavSection;
+  const section = (window.location.hash.startsWith('#/') ? window.location.hash.slice(2) : window.location.hash.slice(1)) as NavSection;
   return ['inicio', 'registrar', 'evolucao', 'caderno', 'mais'].includes(section)
     ? section
     : 'inicio';
