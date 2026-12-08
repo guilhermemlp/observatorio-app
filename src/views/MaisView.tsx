@@ -75,7 +75,7 @@ interface MaisViewProps {
   onClearAllData: () => Promise<boolean>;
 }
 
-const MAX_BACKUP_FILE_SIZE_BYTES = 10 * 1024 * 1024;
+const MAX_BACKUP_FILE_SIZE_BYTES = 25 * 1024 * 1024;
 
 const MEDICATION_STATUS_OPTIONS = Object.entries(MEDICATION_STATUS_LABELS) as Array<
   [MedicationLogStatus, string]
@@ -301,8 +301,9 @@ export const MaisView: React.FC<MaisViewProps> = ({
     if (file.size > MAX_BACKUP_FILE_SIZE_BYTES) {
       setRestoreValidation({
         valid: false,
-        errors: ['O arquivo ultrapassa o limite de 10 MB. Exporte um backup válido do Observatório e tente novamente.'],
+        errors: ['O arquivo ultrapassa o limite de 25 MB. Verifique se selecionou um backup do Observatório e tente novamente.'],
       });
+      e.target.value = '';
       return;
     }
     try {
