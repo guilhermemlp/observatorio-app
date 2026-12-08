@@ -31,7 +31,11 @@ import type {
   OptionalModulesConfig,
   ThemeMode,
 } from '../domain/types';
-import { type BackupValidationResult, validateBackupPayload } from '../domain/validation';
+import {
+  hasAnyUserData,
+  type BackupValidationResult,
+  validateBackupPayload,
+} from '../domain/validation';
 import { formatDateBR, getTodayISO } from '../lib/date';
 import {
   buildBackupJson,
@@ -70,6 +74,8 @@ interface MaisViewProps {
   onRestoreBackup: (data: ObservatorioStore) => Promise<boolean>;
   onClearAllData: () => Promise<boolean>;
 }
+
+const MAX_BACKUP_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 
 const MEDICATION_STATUS_OPTIONS = Object.entries(MEDICATION_STATUS_LABELS) as Array<
   [MedicationLogStatus, string]
@@ -292,6 +298,13 @@ export const MaisView: React.FC<MaisViewProps> = ({
     if (!file) return;
     setRestoreFeedback(null);
     setRestoreError(null);
+    if (file.size > MAX_BACKUP_FILE_SIZE_BYTES) {
+      setRestoreValidation({
+        valid: false,
+        errors: ['O arquivo ultrapassa o limite de 10 MB. Exporte um backup válido do Observatório e tente novamente.'],
+      });
+      return;
+    }
     try {
       const text = await file.text();
       const parsed = JSON.parse(text);
@@ -307,8 +320,19 @@ export const MaisView: React.FC<MaisViewProps> = ({
     }
   };
 
+  const downloadRecoveryBackup = (reason: 'restauracao' | 'demonstracao' | 'limpeza') => {
+    if (!hasAnyUserData(store)) return;
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    triggerFileDownload(
+      `observatorio-backup-antes-de-${reason}-${timestamp}.json`,
+      buildBackupJson(store),
+      'application/json;charset=utf-8'
+    );
+  };
+
   const handleConfirmRestore = async () => {
     if (!restoreValidation?.valid || !restoreValidation.backup) return;
+    downloadRecoveryBackup('restauracao');
     const saved = await onRestoreBackup(restoreValidation.backup.data);
     if (!saved) {
       setRestoreError('Não foi possível confirmar a restauração. Os dados anteriores foram mantidos; confira o aviso de armazenamento.');
@@ -320,6 +344,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
   };
 
   const handleLoadDemo = async () => {
+    downloadRecoveryBackup('demonstracao');
     const demoStore = buildSampleObservatorioStore(today);
     const saved = await onRestoreBackup(demoStore);
     if (!saved) {
@@ -334,6 +359,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
   };
 
   const handleConfirmReset = async () => {
+    downloadRecoveryBackup('limpeza');
     const saved = await onClearAllData();
     if (!saved) {
       setRestoreError('Não foi possível confirmar a limpeza. Nenhuma alteração foi aplicada.');
@@ -1344,7 +1370,7 @@ export const MaisView: React.FC<MaisViewProps> = ({
               } registros de ciclo. A restauração substitui o conjunto atual e não mescla registros.`
             : ''
         }
-        confirmLabel="Confirmar e substituir"
+        confirmLabel={hasAnyUserData(store) ? 'Baixar cópia e substituir' : 'Confirmar e substituir'}
         cancelLabel="Cancelar"
         destructive
         onConfirm={handleConfirmRestore}
