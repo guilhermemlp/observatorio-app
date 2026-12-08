@@ -23,6 +23,13 @@ import { InicioView } from './views/InicioView';
 import { MaisView } from './views/MaisView';
 import { RegistrarView } from './views/RegistrarView';
 
+const getSectionFromHash = (): NavSection => {
+  const section = window.location.hash.replace(/^#\\/?/, '') as NavSection;
+  return ['inicio', 'registrar', 'evolucao', 'caderno', 'mais'].includes(section)
+    ? section
+    : 'inicio';
+};
+
 const NAV_ITEMS: Array<{
   id: NavSection;
   label: string;
@@ -62,11 +69,17 @@ export default function App() {
   } = useLocalStore();
 
   const { preferences, setTheme, toggleDiscreetMode, toggleModule } = usePreferences();
-  const [activeSection, setActiveSection] = useState<NavSection>('inicio');
+  const [activeSection, setActiveSection] = useState<NavSection>(() => getSectionFromHash());
   const [selectedDate, setSelectedDate] = useState<ISODate>(() => getTodayISO());
   const [cadernoTab, setCadernoTab] = useState<'anotacoes' | 'acontecimentos'>('anotacoes');
   const [registrarDirty, setRegistrarDirty] = useState(false);
   const [pendingNavAction, setPendingNavAction] = useState<(() => void) | null>(null);
+
+  useEffect(() => {
+    const syncSectionFromUrl = () => setActiveSection(getSectionFromHash());
+    window.addEventListener('hashchange', syncSectionFromUrl);
+    return () => window.removeEventListener('hashchange', syncSectionFromUrl);
+  }, []);
 
   const today = getTodayISO();
   const isAlreadyRegisteringToday =
@@ -94,7 +107,7 @@ export default function App() {
     if (activeSection === 'registrar' && selectedDate === date) return;
     runWithUnsavedGuard(() => {
       setSelectedDate(date);
-      setActiveSection('registrar');
+      window.location.hash = '#/registrar';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   };
@@ -102,7 +115,7 @@ export default function App() {
   const handleNavigate = (section: NavSection) => {
     if (section === activeSection) return;
     runWithUnsavedGuard(() => {
-      setActiveSection(section);
+      window.location.hash = `#/${section}`;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   };
