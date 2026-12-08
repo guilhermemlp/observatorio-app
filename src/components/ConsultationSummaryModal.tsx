@@ -38,10 +38,15 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
   discreetMode = false,
 }) => {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
+  const [selectedDimensions, setSelectedDimensions] = useState<DimensionId[]>(activeDimensions);
   const [includeNotebook, setIncludeNotebook] = useState(true);
   const [includeMedications, setIncludeMedications] = useState(true);
   const [includeCycle, setIncludeCycle] = useState(false);
   const [sensitiveOptionsConfirmed, setSensitiveOptionsConfirmed] = useState(false);
+
+  useEffect(() => {
+    setSelectedDimensions(activeDimensions);
+  }, [activeDimensions]);
 
   useEffect(() => {
     if (!open) {
@@ -92,7 +97,7 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
     lines.push('');
     lines.push('DISTRIBUIÇÃO POR DIMENSÃO (somente dias respondidos):');
 
-    for (const dimId of activeDimensions) {
+    for (const dimId of selectedDimensions) {
       const def = DIMENSIONS_BY_ID[dimId];
       const dist = computeDimensionDistribution(
         store.dailyEntries,
@@ -256,7 +261,7 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
     return lines.join('\n');
   }, [
     store,
-    activeDimensions,
+    selectedDimensions,
     periodDays,
     today,
     shouldIncludeNotebook,
@@ -346,6 +351,36 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
               Modo discreto ativo: acontecimentos, medicações, anotações e ciclo ficam fora do resumo até você selecionar explicitamente o que deseja incluir.
             </p>
           )}
+          <section className="no-print rounded-xl border border-stone-200 dark:border-stone-800 p-4 space-y-3">
+            <div>
+              <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">Blocos de registro</h3>
+              <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">Escolha quais dimensões deseja incluir no resumo.</p>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-2">Principais</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
+                {activeDimensions.filter((id) => id !== 'impulsividade' && id !== 'recuperacao').map((id) => (
+                  <label key={id} className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer text-sm text-stone-700 dark:text-stone-300">
+                    <input type="checkbox" checked={selectedDimensions.includes(id)} onChange={(e) => setSelectedDimensions((current) => e.target.checked ? [...current, id] : current.filter((item) => item !== id))} className="w-4 h-4 rounded accent-emerald-700" />
+                    <span>{DIMENSIONS_BY_ID[id].title}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            {activeDimensions.some((id) => id === 'impulsividade' || id === 'recuperacao') && (
+              <div>
+                <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-2">Opcionais</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
+                  {activeDimensions.filter((id) => id === 'impulsividade' || id === 'recuperacao').map((id) => (
+                    <label key={id} className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer text-sm text-stone-700 dark:text-stone-300">
+                      <input type="checkbox" checked={selectedDimensions.includes(id)} onChange={(e) => setSelectedDimensions((current) => e.target.checked ? [...current, id] : current.filter((item) => item !== id))} className="w-4 h-4 rounded accent-emerald-700" />
+                      <span>{DIMENSIONS_BY_ID[id].title}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
           <div className="no-print flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-stone-700 dark:text-stone-300">
             <span className="font-medium text-stone-500 dark:text-stone-400">
               Incluir no texto:
