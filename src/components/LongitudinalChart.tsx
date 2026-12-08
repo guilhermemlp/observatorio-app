@@ -228,8 +228,8 @@ export const LongitudinalChart: React.FC<LongitudinalChartProps> = ({
                 className="inline-flex items-center gap-1.5 text-xs text-stone-700 dark:text-stone-300 mr-3"
               >
                 <span
-                  className="inline-block w-3 h-0.5 rounded"
-                  style={{ backgroundColor: style.stroke }}
+                  className="print-color-swatch inline-block w-3 h-0.5 rounded"
+                  style={{ backgroundColor: style.stroke, "--print-swatch-color": style.stroke } as React.CSSProperties}
                 />
                 <span>{title}</span>
               </span>
@@ -248,8 +248,8 @@ export const LongitudinalChart: React.FC<LongitudinalChartProps> = ({
               }`}
             >
               <span
-                className="inline-block w-3.5 h-1 rounded-full shrink-0"
-                style={{ backgroundColor: style.stroke }}
+                className="print-color-swatch inline-block w-3.5 h-1 rounded-full shrink-0"
+                style={{ backgroundColor: style.stroke, "--print-swatch-color": style.stroke } as React.CSSProperties}
               />
               <span>{title}</span>
             </button>
