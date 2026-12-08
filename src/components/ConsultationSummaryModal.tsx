@@ -367,7 +367,7 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
                 ))}
               </div>
             </div>
-            {activeDimensions.some((id) => id === 'impulsividade' || id === 'recuperacao') && (
+            {(activeDimensions.some((id) => id === 'impulsividade' || id === 'recuperacao') || hasCycleRecords) && (
               <div>
                 <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-2">Opcionais</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
@@ -377,6 +377,12 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
                       <span>{DIMENSIONS_BY_ID[id].title}</span>
                     </label>
                   ))}
+                  {hasCycleRecords && (
+                    <label className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer text-sm text-stone-700 dark:text-stone-300">
+                      <input type="checkbox" checked={shouldIncludeCycle} onChange={(e) => { confirmSensitiveOptions(); setIncludeCycle(e.target.checked); }} className="w-4 h-4 rounded accent-emerald-700" />
+                      <span>Ciclo menstrual</span>
+                    </label>
+                  )}
                 </div>
               </div>
             )}
@@ -409,20 +415,6 @@ export const ConsultationSummaryModal: React.FC<ConsultationSummaryModalProps> =
               />
               <span>Medicações</span>
             </label>
-            {hasCycleRecords && (
-              <label className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={shouldIncludeCycle}
-                  onChange={(e) => {
-                    confirmSensitiveOptions();
-                    setIncludeCycle(e.target.checked);
-                  }}
-                  className="w-4 h-4 rounded accent-emerald-700"
-                />
-                <span>Ciclo menstrual</span>
-              </label>
-            )}
           </div>
 
           <div className="print-card rounded-xl border border-stone-200 dark:border-stone-800 p-4 bg-white dark:bg-stone-900/40">
