@@ -5,7 +5,6 @@ import {
   ChevronUp,
   Eye,
   EyeOff,
-  Pill,
   RotateCcw,
   StickyNote,
 } from 'lucide-react';
@@ -16,7 +15,6 @@ import { CYCLE_FIELD_GROUPS, computeCycleSummary, hasCycleData } from '../domain
 import {
   DEFAULT_DIMENSION_IDS,
   DIMENSIONS_BY_ID,
-  MEDICATION_STATUS_LABELS,
   getDimensionValueLabel,
   hasAnyDailyAnswer,
   isDimensionAnswered,
@@ -29,7 +27,6 @@ import type {
   DimensionMainValue,
   DimensionResponse,
   ISODate,
-  MedicationLogStatus,
   ObservatorioStore,
   OptionalModulesConfig,
 } from '../domain/types';
@@ -85,13 +82,6 @@ function normalizeCycleForCompare(entry: CycleEntry): string {
   return JSON.stringify(copy);
 }
 
-const QUICK_MED_STATUSES: MedicationLogStatus[] = [
-  'as_prescribed',
-  'delayed',
-  'missed',
-  'not_taken',
-];
-
 export const RegistrarView: React.FC<RegistrarViewProps> = ({
   store,
   selectedDate,
@@ -144,8 +134,6 @@ export const RegistrarView: React.FC<RegistrarViewProps> = ({
   const [quickNoteText, setQuickNoteText] = useState('');
   const [quickNoteFeedback, setQuickNoteFeedback] = useState<string | null>(null);
   const [quickNoteError, setQuickNoteError] = useState<string | null>(null);
-  const [quickMedFeedback, setQuickMedFeedback] = useState<string | null>(null);
-  const [quickMedError, setQuickMedError] = useState<string | null>(null);
 
   const [pendingDateChange, setPendingDateChange] = useState<ISODate | null>(null);
 
@@ -237,16 +225,6 @@ export const RegistrarView: React.FC<RegistrarViewProps> = ({
       visibleDimensionIds.filter((id) => isDimensionAnswered(draftResponses[id]))
         .length,
     [visibleDimensionIds, draftResponses]
-  );
-
-  const activeMedications = useMemo(
-    () => store.medications.filter((m) => !m.archived),
-    [store.medications]
-  );
-
-  const logsForSelectedDate = useMemo(
-    () => store.medicationLogs.filter((l) => l.date === selectedDate),
-    [store.medicationLogs, selectedDate]
   );
 
   const updateDimensionMain = (
@@ -715,95 +693,6 @@ export const RegistrarView: React.FC<RegistrarViewProps> = ({
           </button>
         </div>
       </form>
-
-      {/* Quick Medications for Selected Date (only shown if active meds exist and not hidden) */}
-      {activeMedications.length > 0 && !hideSensitive && (
-        <section className="rounded-2xl bg-white dark:bg-[#1A1B18] border border-stone-200 dark:border-stone-800 p-5 sm:p-6 space-y-4">
-          <div className="flex items-center gap-2">
-            <Pill className="w-4 h-4 text-stone-500 dark:text-stone-400" aria-hidden="true" />
-            <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">
-              Medicações nesta data ({formatDateBR(selectedDate)})
-            </h2>
-          </div>
-          <p className="text-xs text-stone-500 dark:text-stone-400">
-            Atalho opcional para registrar o uso do dia diretamente aqui.
-          </p>
-          <div className="divide-y divide-stone-100 dark:divide-stone-800/80">
-            {activeMedications.map((med) => {
-              const existingLog = logsForSelectedDate.find(
-                (l) => l.medicationId === med.id
-              );
-              return (
-                <div
-                  key={med.id}
-                  className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                >
-                  <div>
-                    <p className="text-sm font-medium text-stone-900 dark:text-stone-100">
-                      {med.name}
-                      {med.dose ? ` · ${med.dose}` : ''}
-                    </p>
-                    <p className="text-xs text-stone-500 dark:text-stone-400">
-                      {med.frequency || 'Frequência livre'}
-                      {existingLog
-                        ? ` · Registrado: ${MEDICATION_STATUS_LABELS[existingLog.status]}`
-                        : ''}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {QUICK_MED_STATUSES.map((st) => {
-                      const active = existingLog?.status === st;
-                      return (
-                        <button
-                          key={st}
-                          type="button"
-                          onClick={async () => {
-                            const saved = await onSaveMedicationLog({
-                              id: existingLog?.id,
-                              medicationId: med.id,
-                              date: selectedDate,
-                              status: st,
-                            });
-                            if (!saved) {
-                              setQuickMedError('Não foi possível confirmar o registro de uso. Confira o aviso de armazenamento.');
-                              return;
-                            }
-                            setQuickMedError(null);
-                            setQuickMedFeedback(
-                              `${med.name}: ${MEDICATION_STATUS_LABELS[st]} registrado.`
-                            );
-                          }}
-                          className={`min-h-[40px] px-3 py-1.5 rounded-lg border text-xs transition-colors cursor-pointer ${
-                            active
-                              ? 'bg-emerald-700 border-emerald-700 text-white dark:bg-emerald-500 dark:border-emerald-400 dark:text-stone-950 font-medium'
-                              : 'bg-stone-50 border-stone-200 text-stone-700 hover:bg-stone-100 dark:bg-stone-900/60 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800'
-                          }`}
-                        >
-                          {MEDICATION_STATUS_LABELS[st]}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          {quickMedError && (
-            <p role="alert" className="text-xs text-rose-700 dark:text-rose-300 pt-1">
-              {quickMedError}
-            </p>
-          )}
-          {quickMedFeedback && (
-            <p
-              role="status"
-              className="text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5 pt-1"
-            >
-              <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{quickMedFeedback}</span>
-            </p>
-          )}
-        </section>
-      )}
 
       {/* Quick Inline Note into Caderno */}
       {!hideSensitive && (
